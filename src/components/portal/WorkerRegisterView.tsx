@@ -127,6 +127,7 @@ export default function WorkerRegisterView({ onBack, onRegisterSuccess }: Worker
   const [selectedState, setSelectedState] = useState('')
   const [selectedDistrict, setSelectedDistrict] = useState('')
   const [selectedBlock, setSelectedBlock] = useState('')
+  const [customBlock, setCustomBlock] = useState('')
   const [village, setVillage] = useState('')
   const [wardNo, setWardNo] = useState('')
   const [pincode, setPincode] = useState('')
@@ -339,7 +340,7 @@ export default function WorkerRegisterView({ onBack, onRegisterSuccess }: Worker
         experience: experience.trim() || null,
         state: selectedState,
         district: selectedDistrict === '__all' ? '' : selectedDistrict,
-        block: selectedBlock === '__all' ? '' : (selectedBlock || null),
+        block: selectedBlock === '__all' || selectedBlock === '' ? '' : (selectedBlock === 'अन्य (अपना ब्लॉक लिखें)' ? (customBlock.trim() || null) : (selectedBlock || null)),
         village: village.trim() || null,
         wardNo: wardNo.trim() || null,
         pincode: pincode || null,
@@ -620,7 +621,7 @@ export default function WorkerRegisterView({ onBack, onRegisterSuccess }: Worker
                 {/* Block */}
                 <div className="space-y-1.5">
                   <Label className="text-sm font-medium">ब्लॉक / तहसील</Label>
-                  <Select value={selectedBlock} onValueChange={setSelectedBlock} disabled={!selectedDistrict}>
+                  <Select value={selectedBlock} onValueChange={(v) => { setSelectedBlock(v); if (v !== 'अन्य (अपना ब्लॉक लिखें)') setCustomBlock('') }} disabled={!selectedDistrict}>
                     <SelectTrigger className="h-10 w-full">
                       <SelectValue placeholder={selectedDistrict ? 'ब्लॉक चुनें' : 'पहले ज़िला चुनें'} />
                     </SelectTrigger>
@@ -635,6 +636,15 @@ export default function WorkerRegisterView({ onBack, onRegisterSuccess }: Worker
                       </ScrollArea>
                     </SelectContent>
                   </Select>
+                  {/* Custom block input when "अन्य" selected */}
+                  {selectedBlock === 'अन्य (अपना ब्लॉक लिखें)' && (
+                    <Input
+                      placeholder="अपने ब्लॉक का नाम लिखें"
+                      value={customBlock}
+                      onChange={(e) => setCustomBlock(e.target.value)}
+                      className="h-10 mt-1.5"
+                    />
+                  )}
                 </div>
 
                 {/* Village & Ward */}

@@ -1474,6 +1474,7 @@ function WorkerEditProfileDialog({
   const [selectedState, setSelectedState] = useState(profile.state)
   const [selectedDistrict, setSelectedDistrict] = useState(profile.district)
   const [selectedBlock, setSelectedBlock] = useState(profile.block || '')
+  const [customBlock, setCustomBlock] = useState('')
   const [village, setVillage] = useState(profile.village || '')
   const [wardNo, setWardNo] = useState(profile.wardNo || '')
   const [pincode, setPincode] = useState(profile.pincode || '')
@@ -1516,7 +1517,7 @@ function WorkerEditProfileDialog({
         if (selectedState && selectedDistrict) {
           const bRes = await fetch(`/api/locations?type=blocks&state=${encodeURIComponent(selectedState)}&district=${encodeURIComponent(selectedDistrict)}`)
           const bData = await bRes.json()
-          if (bData.success) setBlocks(bData.data || [])
+          if (bData.success) setBlocks((bData.data || []).filter((b: string) => !b.startsWith('अन्य')))
         }
       } catch {
         toast.error('स्थान डेटा लोड करने में विफल')
@@ -1573,7 +1574,7 @@ function WorkerEditProfileDialog({
       try {
         const res = await fetch(`/api/locations?type=blocks&state=${encodeURIComponent(selectedState)}&district=${encodeURIComponent(selectedDistrict)}`)
         const data = await res.json()
-        if (data.success) setBlocks(data.data || [])
+        if (data.success) setBlocks((data.data || []).filter((b: string) => !b.startsWith('अन्य')))
       } catch {
         /* silent */
       }
@@ -1673,7 +1674,7 @@ function WorkerEditProfileDialog({
           experience: experience.trim() || null,
           state: selectedState,
           district: selectedDistrict,
-          block: selectedBlock || null,
+          block: selectedBlock === 'अन्य (अपना ब्लॉक लिखें)' ? (customBlock.trim() || null) : (selectedBlock || null),
           village: village.trim() || null,
           wardNo: wardNo.trim() || null,
           pincode: pincode || null,
@@ -1840,16 +1841,22 @@ function WorkerEditProfileDialog({
 
             <div className="space-y-2">
               <Label>ब्लॉक</Label>
-              <Select value={selectedBlock} onValueChange={setSelectedBlock} disabled={!selectedDistrict}>
+              <Select value={selectedBlock} onValueChange={(v) => { setSelectedBlock(v); if (v !== 'अन्य (अपना ब्लॉक लिखें)') setCustomBlock('') }} disabled={!selectedDistrict}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder={selectedDistrict ? 'ब्लॉक चुनें' : 'पहले ज़िला चुनें'} />
                 </SelectTrigger>
                 <SelectContent>
-                  {blocks.map((block) => (
-                    <SelectItem key={block} value={block}>{block}</SelectItem>
-                  ))}
+                  <ScrollArea className="max-h-60">
+                    <SelectItem value="अन्य (अपना ब्लॉक लिखें)">अन्य (अपना ब्लॉक लिखें)</SelectItem>
+                    {blocks.map((block) => (
+                      <SelectItem key={block} value={block}>{block}</SelectItem>
+                    ))}
+                  </ScrollArea>
                 </SelectContent>
               </Select>
+              {selectedBlock === 'अन्य (अपना ब्लॉक लिखें)' && (
+                <Input placeholder="अपने ब्लॉक का नाम लिखें" value={customBlock} onChange={(e) => setCustomBlock(e.target.value)} className="mt-1" />
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -2073,6 +2080,7 @@ function FarmerEditProfileDialog({
   const [selectedState, setSelectedState] = useState(profile.state)
   const [selectedDistrict, setSelectedDistrict] = useState(profile.district)
   const [selectedBlock, setSelectedBlock] = useState(profile.block || '')
+  const [customBlock, setCustomBlock] = useState('')
   const [village, setVillage] = useState(profile.village || '')
   const [wardNo, setWardNo] = useState(profile.wardNo || '')
   const [pincode, setPincode] = useState(profile.pincode || '')
@@ -2101,7 +2109,7 @@ function FarmerEditProfileDialog({
         if (selectedState && selectedDistrict) {
           const bRes = await fetch(`/api/locations?type=blocks&state=${encodeURIComponent(selectedState)}&district=${encodeURIComponent(selectedDistrict)}`)
           const bData = await bRes.json()
-          if (bData.success) setBlocks(bData.data || [])
+          if (bData.success) setBlocks((bData.data || []).filter((b: string) => !b.startsWith('अन्य')))
         }
       } catch {
         toast.error('स्थान डेटा लोड करने में विफल')
@@ -2137,7 +2145,7 @@ function FarmerEditProfileDialog({
       try {
         const res = await fetch(`/api/locations?type=blocks&state=${encodeURIComponent(selectedState)}&district=${encodeURIComponent(selectedDistrict)}`)
         const data = await res.json()
-        if (data.success) setBlocks(data.data || [])
+        if (data.success) setBlocks((data.data || []).filter((b: string) => !b.startsWith('अन्य')))
       } catch {
         /* silent */
       }
@@ -2220,7 +2228,7 @@ function FarmerEditProfileDialog({
           farmType: farmType || null,
           state: selectedState,
           district: selectedDistrict,
-          block: selectedBlock || null,
+          block: selectedBlock === 'अन्य (अपना ब्लॉक लिखें)' ? (customBlock.trim() || null) : (selectedBlock || null),
           village: village.trim() || null,
           wardNo: wardNo.trim() || null,
           pincode: pincode || null,
@@ -2386,16 +2394,22 @@ function FarmerEditProfileDialog({
 
             <div className="space-y-2">
               <Label>ब्लॉक</Label>
-              <Select value={selectedBlock} onValueChange={setSelectedBlock} disabled={!selectedDistrict}>
+              <Select value={selectedBlock} onValueChange={(v) => { setSelectedBlock(v); if (v !== 'अन्य (अपना ब्लॉक लिखें)') setCustomBlock('') }} disabled={!selectedDistrict}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder={selectedDistrict ? 'ब्लॉक चुनें' : 'पहले ज़िला चुनें'} />
                 </SelectTrigger>
                 <SelectContent>
-                  {blocks.map((block) => (
-                    <SelectItem key={block} value={block}>{block}</SelectItem>
-                  ))}
+                  <ScrollArea className="max-h-60">
+                    <SelectItem value="अन्य (अपना ब्लॉक लिखें)">अन्य (अपना ब्लॉक लिखें)</SelectItem>
+                    {blocks.map((block) => (
+                      <SelectItem key={block} value={block}>{block}</SelectItem>
+                    ))}
+                  </ScrollArea>
                 </SelectContent>
               </Select>
+              {selectedBlock === 'अन्य (अपना ब्लॉक लिखें)' && (
+                <Input placeholder="अपने ब्लॉक का नाम लिखें" value={customBlock} onChange={(e) => setCustomBlock(e.target.value)} className="mt-1" />
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4">

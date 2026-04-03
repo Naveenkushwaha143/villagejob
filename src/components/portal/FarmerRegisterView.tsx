@@ -111,6 +111,7 @@ export default function FarmerRegisterView({ onBack, onRegisterSuccess }: Farmer
   const [selectedState, setSelectedState] = useState('')
   const [selectedDistrict, setSelectedDistrict] = useState('')
   const [selectedBlock, setSelectedBlock] = useState('')
+  const [customBlock, setCustomBlock] = useState('')
   const [village, setVillage] = useState('')
   const [wardNo, setWardNo] = useState('')
   const [pincode, setPincode] = useState('')
@@ -234,7 +235,7 @@ export default function FarmerRegisterView({ onBack, onRegisterSuccess }: Farmer
         age: parseInt(age), phone, role: 'farmer', profilePhoto: photoUrl,
         state: selectedState,
         district: selectedDistrict === '__all' ? '' : selectedDistrict,
-        block: selectedBlock === '__all' ? '' : (selectedBlock || null),
+        block: selectedBlock === '__all' || selectedBlock === '' ? '' : (selectedBlock === 'अन्य (अपना ब्लॉक लिखें)' ? (customBlock.trim() || null) : (selectedBlock || null)),
         village: village.trim() || null,
         wardNo: wardNo.trim() || null,
         pincode: pincode || null,
@@ -393,10 +394,18 @@ export default function FarmerRegisterView({ onBack, onRegisterSuccess }: Farmer
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-sm font-medium">ब्लॉक / तहसील</Label>
-                  <Select value={selectedBlock} onValueChange={setSelectedBlock} disabled={!selectedDistrict}>
+                  <Select value={selectedBlock} onValueChange={(v) => { setSelectedBlock(v); if (v !== 'अन्य (अपना ब्लॉक लिखें)') setCustomBlock('') }} disabled={!selectedDistrict}>
                     <SelectTrigger className="h-10 w-full"><SelectValue placeholder={selectedDistrict ? 'ब्लॉक चुनें' : 'पहले ज़िला चुनें'} /></SelectTrigger>
                     <SelectContent><ScrollArea className="max-h-60">{selectedDistrict && <SelectItem key="__all" value="__all">सभी (All)</SelectItem>}{blocks.map((block) => <SelectItem key={block} value={block}>{block}</SelectItem>)}</ScrollArea></SelectContent>
                   </Select>
+                  {selectedBlock === 'अन्य (अपना ब्लॉक लिखें)' && (
+                    <Input
+                      placeholder="अपने ब्लॉक का नाम लिखें"
+                      value={customBlock}
+                      onChange={(e) => setCustomBlock(e.target.value)}
+                      className="h-10 mt-1.5"
+                    />
+                  )}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5"><Label htmlFor="village" className="text-sm font-medium">गाँव <span className="text-red-500">*</span></Label><Input id="village" placeholder="गाँव का नाम" value={village} onChange={(e) => setVillage(e.target.value)} className="h-10" /></div>

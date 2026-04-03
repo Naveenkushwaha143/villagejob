@@ -102,13 +102,16 @@ export async function GET(request: NextRequest) {
         );
       }
 
+      // Always append "अन्य" (Other) option so users can type custom block
+      const blockList = [...districtData.blocks, "अन्य (अपना ब्लॉक लिखें)"];
+
       return NextResponse.json(
         {
           success: true,
           state: stateData.name,
           district: districtData.name,
-          data: districtData.blocks,
-          total: districtData.blocks.length,
+          data: blockList,
+          total: blockList.length,
         },
         { status: 200 }
       );

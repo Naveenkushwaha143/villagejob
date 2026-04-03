@@ -302,7 +302,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
       try {
         const res = await fetch(`/api/locations?type=blocks&state=${encodeURIComponent(filters.state)}&district=${encodeURIComponent(filters.district)}`)
         const json = await res.json()
-        if (json.success) setBlocks(json.data)
+        if (json.success) setBlocks((json.data || []).filter((b: string) => !b.startsWith('अन्य')))
         else setBlocks([])
       } catch {
         setBlocks([])

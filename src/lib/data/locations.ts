@@ -41,155 +41,155 @@ export const locationsData: LocationData[] = [
     districts: [
       {
         name: "Patna",
-        blocks: ["Patna Sadar", "Danapur", "Masaurhi", "Paliganj", "Phulwari Sharif", "Barh", "Bikram", "Bakhtiarpur", "Belchhi", "Fatuha"],
+        blocks: ["Patna Sadar", "Danapur", "Masaurhi", "Paliganj", "Phulwari Sharif", "Barh", "Bikram", "Bakhtiarpur", "Belchhi", "Fatuha", "Khusrupur", "Athmalgola", "Dulhin Bazar", "Pandarak", "Maner", "Sampatchak", "Ghoswari", "Bihta", "Barh", "Naubatpur"],
       },
       {
         name: "Gaya",
-        blocks: ["Gaya Sadar", "Bodh Gaya", "Nawada", "Tekari", "Wazirganj", "Tikari", "Konch", "Muhra", "Gurua"],
+        blocks: ["Gaya Sadar", "Bodh Gaya", "Tekari", "Wazirganj", "Tikari", "Konch", "Muhra", "Gurua", "Dobhi", "Banke Bazar", "Imamganj", "Barachatti", "Sherghati", "Atri", "Fatehpur", "Amas", "Tankuppa", "Gandaki", "Paraiya", "Mohanpur"],
       },
       {
         name: "Muzaffarpur",
-        blocks: ["Muzaffarpur Sadar", "Sadar West", "Kanti", "Marwan", "Minapur", "Motipur", "Bochaha", "Sahebganj", "Paroo"],
+        blocks: ["Muzaffarpur Sadar", "Sadar West", "Kanti", "Marwan", "Minapur", "Motipur", "Bochaha", "Sahebganj", "Paroo", "Gaighat", "Aurai", "Katra", "Sakra", "Saraiya", "Mehsi", "Mushahari", "Bandra", "Kurhani", "Muraul"],
       },
       {
         name: "Bhagalpur",
-        blocks: ["Bhagalpur Sadar", "Navgachia", "Sultanganj", "Kahalgaon", "Sabour", "Pirpainti", "Sanhaula"],
+        blocks: ["Bhagalpur Sadar", "Navgachia", "Sultanganj", "Kahalgaon", "Sabour", "Pirpainti", "Sanhaula", "Gauradih", "Nathnagar", "Goradih", "Bihpur", "Ismailpur", "Jagdishpur", "Rangrachowk", "Narayanpur", "Colgong"],
       },
       {
         name: "Darbhanga",
-        blocks: ["Darbhanga Sadar", "Laheriasarai", "Hayaghat", "Singhwara", "Benipur", "Biraul", "Jale", "Hanuman Nagar"],
+        blocks: ["Darbhanga Sadar", "Laheriasarai", "Hayaghat", "Singhwara", "Benipur", "Biraul", "Jale", "Hanuman Nagar", "Kiratpur", "Ghanshyampur", "Bahadurpur", "Kusheshwar Asthan", "Alinagar", "Manigachhi", "Tardih", "Gaura Bauram"],
       },
       {
         name: "Siwan",
-        blocks: ["Siwan Sadar", "Barharia", "Goriakothi", "Hussainganj", "Raghunathpur", "Darauli", "Basantpur"],
+        blocks: ["Siwan Sadar", "Barharia", "Goriakothi", "Hussainganj", "Raghunathpur", "Darauli", "Basantpur", "Mairwa", "Daraundha", "Pachrukhi", "Siswan", "Andar", "Bhagwanpur Hat", "Lakri Nabiganj", "Rameshwar Nagar"],
       },
       {
         name: "Saran",
-        blocks: ["Chapra Sadar", "Marhaura", "Revelganj", "Sonepur", "Dighwara", "Amnour", "Mashrakh", "Panapur"],
+        blocks: ["Chapra Sadar", "Marhaura", "Revelganj", "Sonepur", "Dighwara", "Amnour", "Mashrakh", "Panapur", "Ekma", "Lahladpur", "Dariyapur", "Taraiya", "Ishupur", "Baniyapur", "Parsa", "Jalalpur", "Garkha", "Madhaura"],
       },
       {
         name: "Vaishali",
-        blocks: ["Hajipur Sadar", "Lalganj", "Mahua", "Raghopur", "Mahnar", "Chehra Kalan", "Bidupur", "Jandaha"],
+        blocks: ["Hajipur Sadar", "Lalganj", "Mahua", "Raghopur", "Mahnar", "Chehra Kalan", "Bidupur", "Jandaha", "Patepur", "Sahdai Buzurg", "Desari", "Rajapakar", "Bhagwanpur", "Goraul", "Vaishali", "Mahua"],
       },
       {
         name: "Gopalganj",
-        blocks: ["Gopalganj Sadar", "Hathua", "Kuchaykot", "Barauli", "Uchkagaon", "Bhorey", "Pach Deori"],
+        blocks: ["Gopalganj Sadar", "Hathua", "Kuchaykot", "Barauli", "Uchkagaon", "Bhorey", "Pach Deori", "Sidhwalia", "Manjha", "Katiya", "Thawe", "Vijaypur", "Baikunthpur", "Deoria", "Katra Bajar"],
       },
       {
         name: "East Champaran",
-        blocks: ["Motihari Sadar", "Areraj", "Sugauli", "Pipra", "Raxaul", "Dhaka", "Ramgarhwa", "Chakia", "Pakri Dayal"],
+        blocks: ["Motihari Sadar", "Areraj", "Sugauli", "Pipra", "Raxaul", "Dhaka", "Ramgarhwa", "Chakia", "Pakri Dayal", "Harsidhi", "Ghorasahan", "Madhuban", "Sundarpur", "Kesariya", "Turkaulia", "Phenhara", "Narkatiaganj", "Motipur"],
       },
       {
         name: "West Champaran",
-        blocks: ["Bettiah Sadar", "Narkatiaganj", "Chanpatia", "Lauriya", "Shikarpur", "Ramnagar", "Mainatand", "Jogapatti"],
+        blocks: ["Bettiah Sadar", "Narkatiaganj", "Chanpatia", "Lauriya", "Shikarpur", "Ramnagar", "Mainatand", "Jogapatti", "Majhaulia", "Madhubani", "Pipraich", "Nautan", "Bagaha", "Gaunaha", "Chautarwa", "Thakurganj", "Lokahi"],
       },
       {
         name: "Samastipur",
-        blocks: ["Samastipur Sadar", "Dalsinghsarai", "Patori", "Rosera", "Tajpur", "Warisnagar", "Mohiuddinnagar", "Kalyanpur"],
+        blocks: ["Samastipur Sadar", "Dalsinghsarai", "Patori", "Rosera", "Tajpur", "Warisnagar", "Mohiuddinnagar", "Kalyanpur", "Ujiarpur", "Bithan", "Khanpur", "Pusa", "Bibhutipur", "Vidyapatinagar", "Dhanwaru", "Sarairanjan"],
       },
       {
         name: "Begusarai",
-        blocks: ["Begusarai Sadar", "Teghra", "Bakhri", "Barauni", "Sahebpur Kamal", "Cheria Bariarpur", "Matihani", "Balia"],
+        blocks: ["Begusarai Sadar", "Teghra", "Bakhri", "Barauni", "Sahebpur Kamal", "Cheria Bariarpur", "Matihani", "Balia", "Bachwara", "Mansurchak", "Bhagwanpur", "Dandari", "Barahiya", "Naya Gaon", "Garhpura", "Begusarai", "Chhorahi"],
       },
       {
         name: "Katihar",
-        blocks: ["Katihar Sadar", "Korha", "Barari", "Kadwa", "Falka", "Mansahi", "Amdabad", "Hasanganj", "Pranpur"],
+        blocks: ["Katihar Sadar", "Korha", "Barari", "Kadwa", "Falka", "Mansahi", "Amdabad", "Hasanganj", "Pranpur", "Barsoi", "Azamnagar", "Balrampur", "Kursela", "Manihari", "Sameli", "Fardiha", "Dandkhora"],
       },
       {
         name: "Purnia",
-        blocks: ["Purnia Sadar", "Kasba", "Jalali", "Banmankhi", "Baisi", "Dhamdaha", "Golaghati", "Srinagar", "Rupauli"],
+        blocks: ["Purnia Sadar", "Kasba", "Jalali", "Banmankhi", "Baisi", "Dhamdaha", "Golaghati", "Srinagar", "Rupauli", "Krityanand Nagar", "Amour", "Bhawanipore", "Jokihat", "Dagarua", "Rupahi", "Hariharganj"],
       },
       {
         name: "Araria",
-        blocks: ["Araria Sadar", "Raniganj", "Forbesganj", "Narpatganj", "Bhargama", "Sikti", "Palasi", "Jokihat"],
+        blocks: ["Araria Sadar", "Raniganj", "Forbesganj", "Narpatganj", "Bhargama", "Sikti", "Palasi", "Jokihat", "Kursakanta", "Pathargama", "Raghopur", "Farakpur", "Balwa", "Narayanpatna"],
       },
       {
         name: "Kishanganj",
-        blocks: ["Kishanganj Sadar", "Thakurganj", "Bahadurganj", "Terhagachh", "Kishanganj", "Dighalbank", "Pothia"],
+        blocks: ["Kishanganj Sadar", "Thakurganj", "Bahadurganj", "Terhagachh", "Dighalbank", "Pothia", "Kochadhamin", "Alinagar", "Tesra", "Chhatua", "Bahadurganj", "Kishanganj"],
       },
       {
         name: "Madhepura",
-        blocks: ["Madhepura Sadar", "Alamnagar", "Bihariganj", "Uda-Kishunganj", "Gwalpara", "Singheshwar", "Puraini", "Ghailar"],
+        blocks: ["Madhepura Sadar", "Alamnagar", "Bihariganj", "Uda-Kishunganj", "Gwalpara", "Singheshwar", "Puraini", "Ghailar", "Chausa", "Kumarkhand", "Murliganj", "Shankarpur", "Gamharia"],
       },
       {
         name: "Saharsa",
-        blocks: ["Saharsa Sadar", "Simri Bakhtiyarpur", "Mahishi", "Kahara", "Salkhua", "Nirmali", "Bangoan", "Sonbarsa"],
+        blocks: ["Saharsa Sadar", "Simri Bakhtiyarpur", "Mahishi", "Kahara", "Salkhua", "Nirmali", "Bangoan", "Sonbarsa", "Patarghat", "Chauki", "Matsya", "Sattar Kataiya"],
       },
       {
         name: "Supaul",
-        blocks: ["Supaul Sadar", "Triveniganj", "Chhatapur", "Pipra", "Birpur", "Kishanpur", "Raghopur", "Dumri", "Marauna"],
+        blocks: ["Supaul Sadar", "Triveniganj", "Chhatapur", "Pipra", "Birpur", "Kishanpur", "Raghopur", "Dumri", "Marauna", "Basantpur", "Nirmali", "Bhaptiahi", "Sukhpur"],
       },
       {
         name: "Madhubani",
-        blocks: ["Madhubani Sadar", "Jhanjharpur", "Laukahi", "Babubarhi", "Kaluahi", "Pandaul", "Andhrathari", "Benipatti", "Bisfi", "Jainagar"],
+        blocks: ["Madhubani Sadar", "Jhanjharpur", "Laukahi", "Babubarhi", "Kaluahi", "Pandaul", "Andhrathari", "Benipatti", "Bisfi", "Jainagar", "Phulparas", "Harlakhi", "Ladania", "Ghoghardiha", "Rajnagar", "Khajauli", "Kiratpur", "Basopatti", "Ghanshyampur", "Keoti"],
       },
       {
         name: "Sitamarhi",
-        blocks: ["Sitamarhi Sadar", "Belsand", "Dumra", "Pupri", "Sonbarsa", "Nanpur", "Bajpatti", "Parsauni"],
+        blocks: ["Sitamarhi Sadar", "Belsand", "Dumra", "Pupri", "Sonbarsa", "Nanpur", "Bajpatti", "Parsauni", "Riga", "Majorganj", "Sursand", "Bathnaha", "Parihar", "Bokhara", "Runni Saidpur", "Suppi"],
       },
       {
         name: "Sheohar",
-        blocks: ["Sheohar Sadar", "Piprahi", "Purnahiya", "Tariyani", "Dumri", "Chhauri", "Saraigarh Bhoptia"],
-      },
-      {
-        name: "Shivhar",
-        blocks: ["Shivhar Sadar", "Kalyanpur", "Goroari", "Narhan", "Paterhi Belsar", "Barhoga", "Daryapur"],
+        blocks: ["Sheohar Sadar", "Piprahi", "Purnahiya", "Tariyani", "Dumri", "Chhauri", "Saraigarh Bhoptia", "Marwan", "Basantpur"],
       },
       {
         name: "Munger",
-        blocks: ["Munger Sadar", "Jamalpur", "Lakhisarai", "Khagaria", "Suryagarha", "Bariarpur", "Haveli Kharagpur", "Sangrampur", "Tarapur"],
+        blocks: ["Munger Sadar", "Jamalpur", "Suryagarha", "Bariarpur", "Haveli Kharagpur", "Sangrampur", "Tarapur", "Dharhara", "Tetia Bamber", "Asarganj", "Lakhisarai"],
+      },
+      {
+        name: "Khagaria",
+        blocks: ["Khagaria Sadar", "Gogri", "Mansi", "Parbatta", "Alauli", "Beldaur", "Chautham", "Balbhadrapur", "Bakhtiarpur", "Sonbarsa"],
       },
       {
         name: "Jamui",
-        blocks: ["Jamui Sadar", "Jhajha", "Sikandra", "Chakai", "Gidhaur", "Khaira", "Sono", "Laxmipur", "Barhat"],
+        blocks: ["Jamui Sadar", "Jhajha", "Sikandra", "Chakai", "Gidhaur", "Khaira", "Sono", "Laxmipur", "Barhat", "Kewati", "Barhat", "Nawada"],
       },
       {
         name: "Banka",
-        blocks: ["Banka Sadar", "Amarpur", "Sultanganj", "Katoria", "Chandan", "Bounsi", "Fullidumar", "Barahat"],
+        blocks: ["Banka Sadar", "Amarpur", "Katoria", "Chandan", "Bounsi", "Fullidumar", "Barahat", "Belhar", "Dhoraiya", "Rajoun", "Chandan", "Sultanganj"],
       },
       {
         name: "Nawada",
-        blocks: ["Nawada Sadar", "Hisua", "Rajauli", "Narhat", "Akbarpur", "Warisaliganj", "Kauakol", "Pakribarwan", "Mesis"],
+        blocks: ["Nawada Sadar", "Hisua", "Rajauli", "Narhat", "Akbarpur", "Warisaliganj", "Kauakol", "Pakribarwan", "Mesis", "Kashichak", "Nardiganj", "Govindpur", "Roh", "Narhat", "Sirdala"],
       },
       {
         name: "Aurangabad",
-        blocks: ["Aurangabad Sadar", "Barun", "Deo", "Madanpur", "Rafiganj", "Navinagar", "Daudnagar", "Obra", "Kutumba"],
+        blocks: ["Aurangabad Sadar", "Barun", "Deo", "Madanpur", "Rafiganj", "Navinagar", "Daudnagar", "Obra", "Kutumba", "Goh", "Dev", "Daudnagar", "Rafiganj"],
       },
       {
         name: "Rohtas",
-        blocks: ["Sasaram Sadar", "Dehri-on-Sone", "Tilouthu", "Nokha", "Sanjhauli", "Kaimur", "Chenari", "Akorhi", "Nauhatta", "Sandesh"],
+        blocks: ["Sasaram Sadar", "Dehri-on-Sone", "Tilouthu", "Nokha", "Sanjhauli", "Kaimur", "Chenari", "Akorhi", "Nauhatta", "Sandesh", "Nasriganj", "Kochas", "Surajpura", "Vikramganj", "Karakat", "Dawath", "Kochas"],
       },
       {
         name: "Bhojpur",
-        blocks: ["Arrah Sadar", "Jagdishpur", "Koilwar", "Barhara", "Shahpur", "Udwantnagar", "Bihiya", "Garhani", "Agiaon"],
+        blocks: ["Arrah Sadar", "Jagdishpur", "Koilwar", "Barhara", "Shahpur", "Udwantnagar", "Bihiya", "Garhani", "Agiaon", "Piro", "Charpokhari", "Sahar", "Barhara"],
       },
       {
         name: "Buxar",
-        blocks: ["Buxar Sadar", "Dumraon", "Kesath", "Chakki", "Rajpur", "Nawanagar", "Simri", "Brahmpur"],
+        blocks: ["Buxar Sadar", "Dumraon", "Kesath", "Chakki", "Rajpur", "Nawanagar", "Simri", "Brahmpur", "Itarhi", "Chougama", "Nawanagar"],
       },
       {
         name: "Kaimur",
-        blocks: ["Bhabhua Sadar", "Mohania", "Ramgarh", "Durgawati", "Adhaura", "Babhani", "Chainpur", "Chand"],
+        blocks: ["Bhabhua Sadar", "Mohania", "Ramgarh", "Durgawati", "Adhaura", "Babhani", "Chainpur", "Chand", "Bhagwanpur", "Mohanpur", "Chand", "Kudra"],
       },
       {
         name: "Jehanabad",
-        blocks: ["Jehanabad Sadar", "Makhdumpur", "Ghoshi", "Kako", "Modanganj", "Arwal", "Hulasganj", "Ratni Faridpur"],
+        blocks: ["Jehanabad Sadar", "Makhdumpur", "Ghoshi", "Kako", "Modanganj", "Hulasganj", "Ratni Faridpur", "Ghosi", "Makhdumpur"],
       },
       {
         name: "Arwal",
-        blocks: ["Arwal Sadar", "Kurtha", "Kaler", "Karpi", "Obra", "Suryapura", "Kund", "Gobindpur"],
+        blocks: ["Arwal Sadar", "Kurtha", "Kaler", "Karpi", "Obra", "Suryapura", "Kund", "Gobindpur", "Sarvapalli", "Silav"],
       },
       {
         name: "Nalanda",
-        blocks: ["Bihar Sharif Sadar", "Rajgir", "Hilsa", "Islampur", "Asthawan", "Ben", "Ekangarsarai", "Silao", "Pawapuri", "Nawada"],
+        blocks: ["Bihar Sharif Sadar", "Rajgir", "Hilsa", "Islampur", "Asthawan", "Ben", "Ekangarsarai", "Silao", "Pawapuri", "Sarmera", "Giriak", "Rahui", "Parbalpur", "Katrisarai", "Karai Parsurai", "Bind", "Noorsarai", "Tharthari", "Nagarnausa", "Rajgir"],
       },
       {
         name: "Lakhisarai",
-        blocks: ["Lakhisarai Sadar", "Ramgarh Chowk", "Halsi", "Barahiya", "Suryagarha", "Pipariya", "Bela"],
+        blocks: ["Lakhisarai Sadar", "Ramgarh Chowk", "Halsi", "Barahiya", "Suryagarha", "Pipariya", "Bela", "Chanan", "Halsi", "Lakhisarai"],
       },
       {
         name: "Sheikhpura",
-        blocks: ["Sheikhpura Sadar", "Barari", "Sasaram", "Ghat Kusumba", "Chepura", "Maa Trikona", "Patorsa"],
+        blocks: ["Sheikhpura Sadar", "Barari", "Ghat Kusumba", "Chepura", "Patorsa", "Ariari", "Ghat Kusumba", "Sheikhpura"],
       },
     ],
   },

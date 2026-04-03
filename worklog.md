@@ -194,3 +194,41 @@ Stage Summary:
 - Filter excludes "अन्य" (not a real filterable block)
 - Files modified: locations.ts, locations API, WorkerRegisterView, FarmerRegisterView, DashboardView, HomeView
 
+---
+Task ID: 8
+Agent: Main Agent
+Task: Redesign Worker and Farmer cards with glassmorphism style based on uploaded image
+
+Work Log:
+- Analyzed uploaded image showing glassmorphism profile card design
+- Identified key design elements: semi-transparent card, backdrop-blur, gradient border, large avatar, bold white text, pill badges, action buttons row
+- Added MessageCircle to lucide-react imports
+- Redesigned WorkerCard with glassmorphism style:
+  - Emerald-to-teal gradient outer wrapper (p-[2px] border effect)
+  - Glass card with bg-white/15 backdrop-blur-md rounded-[18px]
+  - Decorative translucent blobs (emerald-400/10, teal-400/10)
+  - Prominent 64px avatar with white/30 border
+  - Bold white name, white/70 location text
+  - Glassmorphic status badges (bg-white/15 pills)
+  - Glassmorphic skill pills (bg-white/10 border-white/10)
+  - Separator line + bottom row with rate info
+  - Action buttons: "प्रोफ़ाइल देखें" (bg-white text-emerald-700 rounded-full) + MessageCircle + Phone circular buttons
+- Redesigned FarmerCard with same glassmorphism pattern:
+  - Amber-to-orange gradient outer wrapper
+  - Amber/orange decorative blobs
+  - "किसान" badge with Sprout icon + farm type badge
+  - Farm name displayed as glassmorphic pill
+  - Action buttons: "प्रोफ़ाइल देखें" (bg-white text-amber-700 rounded-full) + MessageCircle + Phone circular buttons
+- Updated WorkerCardSkeleton to match glass card structure
+- Both cards support dark mode with darker gradients
+- All motion.div wrappers, animation variants, onClick handlers, and Tooltip preserved
+- ESLint passes cleanly (0 errors, 0 warnings)
+
+Stage Summary:
+- Worker and Farmer cards now feature beautiful glassmorphism design with gradient borders
+- WorkerCard: emerald-to-teal theme with availability status, skills, rate info
+- FarmerCard: amber-to-orange theme with farm info, joined date
+- Both cards have action buttons row (profile, message, phone icons)
+- Dark mode fully supported with darker gradient variants
+- File modified: `src/components/portal/HomeView.tsx`
+

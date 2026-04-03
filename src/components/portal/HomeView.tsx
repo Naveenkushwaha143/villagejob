@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import {
   MapPin,
   Phone,
+  MessageCircle,
   Search,
   Filter,
   ChevronLeft,
@@ -716,27 +717,34 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
   // ─── Worker Card Skeleton ────────────────────────────────────────────────
 
   const WorkerCardSkeleton = () => (
-    <Card className="overflow-hidden dark:bg-card dark:border-border">
-      <CardContent className="p-4">
+    <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900">
+      <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 p-4">
         <div className="flex items-start gap-3">
-          <Skeleton className="h-14 w-14 rounded-full shrink-0" />
+          <Skeleton className="h-16 w-16 rounded-full shrink-0 bg-white/20" />
           <div className="flex-1 min-w-0 space-y-2">
-            <Skeleton className="h-5 w-3/4" />
-            <Skeleton className="h-3.5 w-full" />
-            <Skeleton className="h-3.5 w-2/3" />
+            <Skeleton className="h-4 w-3/4 bg-white/20" />
+            <Skeleton className="h-3 w-full bg-white/10" />
           </div>
         </div>
-        <div className="mt-3 flex gap-1.5 flex-wrap">
-          <Skeleton className="h-5 w-16 rounded-full" />
-          <Skeleton className="h-5 w-20 rounded-full" />
-          <Skeleton className="h-5 w-14 rounded-full" />
+        <div className="mt-2.5 flex items-center gap-2">
+          <Skeleton className="h-5 w-20 rounded-full bg-white/15" />
+          <Skeleton className="h-5 w-14 rounded-full bg-white/15" />
         </div>
-        <div className="mt-3 flex justify-between items-center">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-8 w-24 rounded-md" />
+        <div className="mt-2.5 flex gap-1.5 flex-wrap">
+          <Skeleton className="h-5 w-16 rounded-full bg-white/10" />
+          <Skeleton className="h-5 w-20 rounded-full bg-white/10" />
+          <Skeleton className="h-5 w-14 rounded-full bg-white/10" />
         </div>
-      </CardContent>
-    </Card>
+        <div className="mt-3 border-t border-white/10 pt-3 flex items-center justify-between">
+          <Skeleton className="h-3 w-28 bg-white/10" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-7 w-24 rounded-full bg-white/20" />
+            <Skeleton className="h-7 w-7 rounded-full bg-white/10" />
+            <Skeleton className="h-7 w-7 rounded-full bg-white/10" />
+          </div>
+        </div>
+      </div>
+    </div>
   )
 
   // ─── Farmer Inline Card (for hero results) ────────────────────────────
@@ -805,128 +813,135 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
         initial="hidden"
         animate="visible"
       >
-        <Card className="card-3d-emerald relative overflow-hidden transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer group dark:border-emerald-800/40 dark:bg-card">
-          {/* FIX 2: Status Badge - PROMINENT */}
-          <div className="absolute top-3 right-3 z-10">
-            <Badge
-              className={cn(
-                "text-xs font-bold px-2.5 py-1 shadow-sm",
-                worker.isAvailable
-                  ? "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/50 dark:text-emerald-300 dark:border-emerald-700"
-                  : "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/50 dark:text-amber-300 dark:border-amber-700"
-              )}
-              variant="outline"
-            >
-              <span
-                className={cn(
-                  "inline-block h-2 w-2 rounded-full mr-1.5",
-                  worker.isAvailable
-                    ? "bg-emerald-500 dark:bg-emerald-400 animate-pulse"
-                    : "bg-amber-500"
-                )}
-              />
-              {worker.isAvailable ? "खाली है ✓" : "काम पर है ⏳"}
-            </Badge>
-          </div>
+        {/* Outer wrapper with gradient border */}
+        <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5">
+          {/* Glass card */}
+          <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group">
+            {/* Subtle decorative blobs */}
+            <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-emerald-400/10 pointer-events-none" />
+            <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-teal-400/10 pointer-events-none" />
 
-          <CardContent className="p-4">
-            {/* Top: Avatar + Info */}
-            <div className="flex items-start gap-3">
-              <Avatar className="h-14 w-14 border-2 border-emerald-100 dark:border-emerald-700 shrink-0">
-                {worker.user.profilePhoto ? (
-                  <AvatarImage src={worker.user.profilePhoto} alt={worker.user.firstName} />
-                ) : null}
-                <AvatarFallback className="bg-emerald-50 dark:bg-emerald-900/50 dark:text-emerald-300 text-emerald-700 font-semibold text-lg">
-                  {getInitials(worker.user.firstName, worker.user.lastName)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors pr-24">
-                  {worker.user.firstName} {worker.user.lastName}
-                </h3>
-                <div className="flex items-center gap-1 mt-0.5 text-muted-foreground text-xs">
-                  <MapPin className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{formatLocation(worker)}</span>
-                </div>
-                <div className="flex items-center gap-2 mt-1">
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5 dark:border-muted dark:text-muted-foreground">
-                    <User className="h-2.5 w-2.5" />
-                    {genderLabel(worker.user.gender)}
-                  </Badge>
-                  {worker.user.age && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5 dark:border-muted dark:text-muted-foreground">
-                      {worker.user.age} वर्ष
-                    </Badge>
-                  )}
+            <div className="relative p-4">
+              {/* 1. TOP ROW: Avatar + Name + Location */}
+              <div className="flex items-start gap-3">
+                <Avatar className="h-16 w-16 border-2 border-white/30 shrink-0">
+                  {worker.user.profilePhoto ? (
+                    <AvatarImage src={worker.user.profilePhoto} alt={worker.user.firstName} />
+                  ) : null}
+                  <AvatarFallback className="bg-white/20 text-white font-semibold text-lg">
+                    {getInitials(worker.user.firstName, worker.user.lastName)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-base text-white truncate">
+                    {worker.user.firstName} {worker.user.lastName}
+                  </h3>
+                  <div className="flex items-center gap-1 mt-0.5 text-white/70 text-xs">
+                    <MapPin className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{formatLocation(worker)}</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Skills */}
-            {visibleSkills.length > 0 && (
-              <div className="mt-3 flex gap-1.5 flex-wrap">
-                {visibleSkills.map((ws) => (
-                  <Badge
-                    key={ws.skill.id}
-                    className="bg-emerald-50 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-700 text-emerald-700 border-emerald-200 text-[10px] font-medium"
-                    variant="outline"
-                  >
-                    {ws.skill.nameHindi}
-                  </Badge>
-                ))}
-                {moreCount > 0 && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Badge
-                        variant="secondary"
-                        className="text-[10px] cursor-default"
-                      >
-                        +{moreCount} और
-                      </Badge>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-[200px]">
-                      <div className="flex flex-wrap gap-1">
-                        {worker.skills.slice(3).map((ws) => (
-                          <span key={ws.skill.id} className="text-xs">
-                            {ws.skill.nameHindi},
-                          </span>
-                        ))}
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>
-                )}
-              </div>
-            )}
-
-            {/* Bottom: Rate + CTA */}
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Clock className="h-3 w-3" />
-                <span>
-                  {worker.hourlyRate > 0 && (
-                    <span>₹{worker.hourlyRate}/घंटे</span>
+              {/* 2. STATUS + BADGES ROW */}
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1 text-xs rounded-full px-2.5 py-1 bg-white/15',
                   )}
-                  {worker.hourlyRate > 0 && worker.dailyRate > 0 && (
-                    <span className="mx-1">|</span>
-                  )}
-                  {worker.dailyRate > 0 && (
-                    <span>₹{worker.dailyRate}/दिन</span>
-                  )}
-                  {worker.hourlyRate === 0 && worker.dailyRate === 0 && (
-                    <span>बातचीत संभव</span>
-                  )}
+                >
+                  <span
+                    className={cn(
+                      'inline-block h-2 w-2 rounded-full',
+                      worker.isAvailable
+                        ? 'bg-emerald-300 animate-pulse'
+                        : 'bg-amber-300'
+                    )}
+                  />
+                  {worker.isAvailable ? 'खाली है ✓' : 'काम पर है ⏳'}
                 </span>
+                <span className="text-xs rounded-full px-2.5 py-1 bg-white/15">मजदूर</span>
               </div>
-              <Button
-                size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs h-7 px-3"
-                onClick={() => onViewProfile(worker.id)}
-              >
-                प्रोफ़ाइल देखें
-              </Button>
+
+              {/* 3. SKILLS ROW */}
+              {visibleSkills.length > 0 && (
+                <div className="mt-2.5 flex gap-1.5 flex-wrap">
+                  {visibleSkills.map((ws) => (
+                    <span
+                      key={ws.skill.id}
+                      className="bg-white/10 text-white/90 border border-white/10 text-xs rounded-full px-2.5 py-0.5"
+                    >
+                      {ws.skill.nameHindi}
+                    </span>
+                  ))}
+                  {moreCount > 0 && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="bg-white/10 text-white/90 border border-white/10 text-xs rounded-full px-2.5 py-0.5 cursor-default">
+                          +{moreCount} और
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-[200px]">
+                        <div className="flex flex-wrap gap-1">
+                          {worker.skills.slice(3).map((ws) => (
+                            <span key={ws.skill.id} className="text-xs">
+                              {ws.skill.nameHindi},
+                            </span>
+                          ))}
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
+              )}
+
+              {/* 4. SEPARATOR */}
+              <div className="mt-3 border-t border-white/10" />
+
+              {/* 5. BOTTOM ROW */}
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1 text-white/60 text-xs">
+                  <Clock className="h-3 w-3" />
+                  <span>
+                    {worker.hourlyRate > 0 && (
+                      <span>₹{worker.hourlyRate}/घंटे</span>
+                    )}
+                    {worker.hourlyRate > 0 && worker.dailyRate > 0 && (
+                      <span className="mx-1">|</span>
+                    )}
+                    {worker.dailyRate > 0 && (
+                      <span>₹{worker.dailyRate}/दिन</span>
+                    )}
+                    {worker.hourlyRate === 0 && worker.dailyRate === 0 && (
+                      <span>बातचीत संभव</span>
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    size="sm"
+                    className="bg-white text-emerald-700 font-semibold rounded-full text-xs h-7 px-4 hover:bg-emerald-50 dark:hover:bg-emerald-50"
+                    onClick={() => onViewProfile(worker.id)}
+                  >
+                    प्रोफ़ाइल देखें
+                  </Button>
+                  <button
+                    className="h-7 w-7 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                    aria-label="Message"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 text-white" />
+                  </button>
+                  <button
+                    className="h-7 w-7 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                    aria-label="Phone"
+                  >
+                    <Phone className="h-3.5 w-3.5 text-white" />
+                  </button>
+                </div>
+              </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </motion.div>
     )
   }
@@ -940,84 +955,96 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
       initial="hidden"
       animate="visible"
     >
-      <Card className="card-3d-emerald relative overflow-hidden transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer group dark:border-emerald-800/40 dark:bg-card">
-        <div className="absolute top-3 right-3 z-10">
-          <Badge
-            className="text-xs font-bold px-2.5 py-1 shadow-sm bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/50 dark:text-amber-300 dark:border-amber-700"
-            variant="outline"
-          >
-            <Sprout className="h-2.5 w-2.5 mr-1.5 text-amber-500" />
-            किसान
-          </Badge>
-        </div>
+      {/* Outer wrapper with amber-to-orange gradient border */}
+      <div className="rounded-2xl p-[2px] bg-gradient-to-br from-amber-500 to-orange-600 dark:from-amber-900 dark:to-orange-900 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5">
+        {/* Glass card */}
+        <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group">
+          {/* Subtle decorative blobs */}
+          <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-amber-400/10 pointer-events-none" />
+          <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-orange-400/10 pointer-events-none" />
 
-        <CardContent className="p-4">
-          {/* Top: Avatar + Info */}
-          <div className="flex items-start gap-3">
-            <Avatar className="h-14 w-14 border-2 border-amber-100 dark:border-amber-700 shrink-0">
-              {farmer.user.profilePhoto ? (
-                <AvatarImage src={farmer.user.profilePhoto} alt={farmer.user.firstName} />
-              ) : null}
-              <AvatarFallback className="bg-amber-50 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-semibold text-lg">
-                {getInitials(farmer.user.firstName, farmer.user.lastName)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-sm truncate group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors pr-20">
-                {farmer.user.firstName} {farmer.user.lastName}
-              </h3>
-              <div className="flex items-center gap-1 mt-0.5 text-muted-foreground text-xs">
-                <MapPin className="h-3 w-3 shrink-0" />
-                <span className="truncate">{formatFarmerLocation(farmer)}</span>
-              </div>
-              <div className="flex items-center gap-2 mt-1">
-                {farmer.farmType && (
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5 dark:border-muted dark:text-muted-foreground">
-                    <Sprout className="h-2.5 w-2.5" />
-                    {farmer.farmType}
-                  </Badge>
-                )}
-                {farmer.user.age && (
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5 dark:border-muted dark:text-muted-foreground">
-                    {farmer.user.age} वर्ष
-                  </Badge>
-                )}
+          <div className="relative p-4">
+            {/* 1. TOP ROW: Avatar + Name + Location */}
+            <div className="flex items-start gap-3">
+              <Avatar className="h-16 w-16 border-2 border-white/30 shrink-0">
+                {farmer.user.profilePhoto ? (
+                  <AvatarImage src={farmer.user.profilePhoto} alt={farmer.user.firstName} />
+                ) : null}
+                <AvatarFallback className="bg-white/20 text-white font-semibold text-lg">
+                  {getInitials(farmer.user.firstName, farmer.user.lastName)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-base text-white truncate">
+                  {farmer.user.firstName} {farmer.user.lastName}
+                </h3>
+                <div className="flex items-center gap-1 mt-0.5 text-white/70 text-xs">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{formatFarmerLocation(farmer)}</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Farm Name */}
-          {farmer.farmName && (
-            <div className="mt-3">
-              <Badge
-                className="bg-amber-50 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700 text-amber-700 border-amber-200 text-[10px] font-medium"
-                variant="outline"
-              >
-                {farmer.farmName}
-              </Badge>
-            </div>
-          )}
-
-          {/* Bottom: CTA */}
-          <div className="mt-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Calendar className="h-3 w-3" />
-              <span>
-                {farmer.createdAt
-                  ? new Date(farmer.createdAt).toLocaleDateString('hi-IN', { year: 'numeric', month: 'short' })
-                  : ''}
+            {/* 2. BADGES ROW */}
+            <div className="mt-2.5 flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1 text-xs rounded-full px-2.5 py-1 bg-white/15">
+                <Sprout className="h-3 w-3" />
+                किसान
               </span>
+              {farmer.farmType && (
+                <span className="text-xs rounded-full px-2.5 py-1 bg-white/15">
+                  {farmer.farmType}
+                </span>
+              )}
             </div>
-            <Button
-              size="sm"
-              className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs h-7 px-3"
-              onClick={() => onViewFarmerProfile?.(farmer.id)}
-            >
-              प्रोफ़ाइल देखें
-            </Button>
+
+            {/* 3. FARM NAME (if exists) */}
+            {farmer.farmName && (
+              <div className="mt-2">
+                <span className="text-xs rounded-full px-2.5 py-1 bg-white/10 border border-white/10">
+                  {farmer.farmName}
+                </span>
+              </div>
+            )}
+
+            {/* 4. SEPARATOR */}
+            <div className="mt-3 border-t border-white/10" />
+
+            {/* 5. BOTTOM ROW */}
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1 text-white/60 text-xs">
+                <Calendar className="h-3 w-3" />
+                <span>
+                  {farmer.createdAt
+                    ? new Date(farmer.createdAt).toLocaleDateString('hi-IN', { year: 'numeric', month: 'short' })
+                    : ''}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  size="sm"
+                  className="bg-white text-amber-700 font-semibold rounded-full text-xs h-7 px-4 hover:bg-amber-50 dark:hover:bg-amber-50"
+                  onClick={() => onViewFarmerProfile?.(farmer.id)}
+                >
+                  प्रोफ़ाइल देखें
+                </Button>
+                <button
+                  className="h-7 w-7 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                  aria-label="Message"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-white" />
+                </button>
+                <button
+                  className="h-7 w-7 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                  aria-label="Phone"
+                >
+                  <Phone className="h-3.5 w-3.5 text-white" />
+                </button>
+              </div>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </motion.div>
   )
 

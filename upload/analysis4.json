@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. The avatar border is **gold/amber colored** (not white).  \n2. Yes, there is a **second ring** around the avatar (a double ring effect).  \n3. The Memories section circular images are **actual circles (border-radius: 50%)** with a **gold/amber colored border**.  \n4. The post images have **rounded corners** with an approximate border-radius of **10-12px** (moderately rounded, not fully circular).  \n5. This is a **mobile app design** (phone screen). The approximate aspect ratio of the visible screen is **9:16** (tall, vertical layout typical of mobile apps).  \n6. The Follow button has a **gradient effect** (not flat solid amber) and likely a subtle shadow (common in mobile UI for depth).  \n7. There are **no verified checkmarks, heart icons, or other small icons** visible on the profile card.  \n8. The exact text for the stats is:  \n   - \"1.2K Follower\" (singular, not \"Followers\")  \n   - \"6.2K Following\"  \n   - \"30K Likes\"",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1775247290,
+  "id": "2026040404143501d18f50000042e9",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026040404143501d18f50000042e9",
+  "usage": {
+    "completion_tokens": 247,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 460,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 707
+  }
+}

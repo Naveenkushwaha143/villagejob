@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. CARD CONTAINER: Floating card (centered, not full-width). Background color: Solid white/cream. Border radius: Large (rounded corners). Shadow: Soft, subtle (likely `shadow-md` or similar). Padding: Moderate (around 16-20px vertical, 20-24px horizontal).\n\n2. COVER/BACKGROUND IMAGE: 40-45% of card height. Rounded top corners: Yes (matches card's border radius).\n\n3. AVATAR: Circle shape: Yes. Exact position: Overlaps the cover image's bottom edge (centered horizontally). White border ring: Yes (thin, ~2-3px). Size: ~25-30% of card width (large, prominent). Shadow: Yes (subtle, to separate from cover).\n\n4. NAME TEXT: 'Sierra Rodriguez' - Font weight: Bold. Color: Black/dark gray (high contrast). Size: Larger than role text (e.g., `text-xl` or `text-2xl`). Alignment: Centered.\n\n5. ROLE TEXT: 'UI/UX Designer at Apps code' - Color: Gray (medium shade, e.g., `text-gray-600`). Font size: Smaller than name (e.g., `text-base` or `text-sm`). Special styling: None (plain, regular weight).\n\n6. STATS ROW: Layout: Row with 3 items (Follower, Following, Likes). Separation: Equal spacing between items (e.g., `gap-8`). Label font weight: Regular (e.g., `font-normal`). Value font weight: Bold (e.g., `font-bold`). Colors: Labels gray, values black/dark gray.\n\n7. FOLLOW BUTTON: Background color: Amber/gold (e.g., `bg-amber-500`). Text color: White. Border radius: Pill shape (full rounded). Padding: Moderate (e.g., `px-6 py-2`). Font weight: Bold.\n\n8. MESSAGE BUTTON: Background color: White/gray (e.g., `bg-white`). Text color: Gray (medium shade, e.g., `text-gray-700`). Border: Gray (thin, e.g., `border border-gray-300`). Border radius: Pill shape (matches Follow). Same height as Follow: Yes.\n\n9. SPACING: Gap between stats and buttons: Moderate (e.g., `mt-4`). Gap between buttons: Small (e.g., `mx-2` or `gap-2`). Gap between name and role: Small (e.g., `mt-1`).\n\n10. OVERALL CARD STYLE: Solid white/cream (no glassmorphism, gradient, or backdrop blur).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1775247226,
+  "id": "20260404041318b6b6375f0f3b4323",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260404041318b6b6375f0f3b4323",
+  "usage": {
+    "completion_tokens": 554,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 557,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1111
+  }
+}

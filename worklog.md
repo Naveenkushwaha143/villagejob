@@ -232,3 +232,63 @@ Stage Summary:
 - Dark mode fully supported with darker gradient variants
 - File modified: `src/components/portal/HomeView.tsx`
 
+---
+---
+Task ID: 9
+Agent: Main Agent
+Task: Redesign Worker and Farmer profile views with glassmorphism style + avatar click-to-fullscreen
+
+Work Log:
+- Analyzed uploaded image showing social media profile design (hero section, large avatar, stats, action buttons)
+- Redesigned WorkerProfileView with:
+  - Hero section: emerald-to-teal gradient (h-40 sm:h-48) with decorative circles and grid pattern
+  - Large overlapping avatar (h-32 w-32 sm:h-36 sm:w-36) with white border-4 and shadow
+  - Click on avatar → Dialog with full-size image display (bg-black/90 backdrop-blur)
+  - Stats row: Skills count, Rate info, Experience in glassmorphic card
+  - Glassmorphic badges: Availability, Gender, Age, "मजदूर" role
+  - Quick action buttons: Call (green), WhatsApp (emerald), SMS (blue)
+  - Login gate preserved with amber "Login Required" card
+  - Details sections: Bio, Experience, Skills (grouped), Full Address
+- Redesigned FarmerProfileView with:
+  - Hero section: amber-to-orange gradient with decorative circles
+  - Same overlapping avatar with click-to-fullscreen Dialog
+  - Stats row: Farm Type, Farm Name, Member Since
+  - Glassmorphic badges: "किसान", Gender, Age, Farm Type (when logged in)
+  - Login gate preserved with amber theme
+  - Logged-in sections: Farm Details, Contact Info, Work Request action
+  - Work Request Dialog fully preserved
+- ESLint passes cleanly (0 errors, 0 warnings)
+- Dev server running without errors
+
+Stage Summary:
+- Both profile views now feature social media-style glassmorphism design
+- Worker: emerald/teal gradient hero, skill/rate/experience stats
+- Farmer: amber/orange gradient hero, farm type/name/member-since stats
+- Both: Click avatar → full-size image in Dialog overlay
+- Both: Login gating preserved - sensitive info hidden without auth
+- Files modified: WorkerProfileView.tsx, FarmerProfileView.tsx
+
+---
+### Work Task
+Redesign FarmerProfileView with glassmorphism profile page matching the WorkerProfileView design.
+
+### Work Summary
+- Completely rewrote `src/components/portal/FarmerProfileView.tsx` with glassmorphism design pattern matching WorkerProfileView
+- **Hero Section**: Full-width amber/orange gradient (`from-amber-500 via-orange-500 to-amber-600`) with decorative translucent circles (bg-amber-400/10, bg-orange-400/10, bg-amber-300/10), subtle grid pattern overlay, and back button overlaid on hero with `backdrop-blur-sm` and white text
+- **Profile Header**: Large circular avatar (h-32 w-32 sm:h-36 sm:w-36) overlapping hero bottom with `border-4 border-white shadow-lg`; clickable with Eye icon hover overlay opening full-size image Dialog; name, location with MapPin icon, badges row below
+- **Badges**: "किसान" (gradient pill with Sprout icon — always visible); Gender, Age, Farm Type (glassmorphic pills — only when logged in)
+- **Stats Row**: 3-column glassmorphic card (`bg-gradient-to-br from-amber-50 to-orange-50`) showing: Farm Type, Farm Name, Member Since year
+- **Image Dialog**: New `imageDialogOpen` state; Dialog with dark background (`bg-black/90 backdrop-blur-md border-white/10`) showing full-size avatar with close functionality
+- **Login Gate**: Amber-themed glassmorphic card with decorative blob, Lock + ShieldCheck icons, "what you'll see after login" list, amber "लॉगिन करें" button with shadow
+- **Logged-in Sections**: All in glassmorphic amber-themed cards (`bg-white/60 dark:bg-black/20 backdrop-blur-sm border border-amber-100/60`):
+  - Farm Details Card: grid layout with farm name, farm type, state, district, block, village, ward, pincode + full address
+  - Contact Info Card: phone (+91), email
+  - Action Section: amber "काम की मांग भेजें" button
+  - Member Since Footer
+- **Work Request Dialog**: Preserved entirely as-is (form fields, validation, submission, theming updated to amber)
+- **Loading skeleton**: Matches new hero + avatar + stats layout
+- **Error state**: Updated to use ChevronLeft icon matching WorkerProfileView
+- All existing functionality preserved: fetching, auth gating, form submission, toast notifications
+- ESLint passes cleanly (0 errors, 0 warnings)
+- Dev server compiles successfully (✓ Compiled in ~150ms)
+

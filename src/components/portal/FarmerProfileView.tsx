@@ -10,18 +10,18 @@ import {
   Calendar,
   Send,
   User,
-  ArrowLeft,
+  ChevronLeft,
   Loader2,
   Eye,
   Landmark,
   Lock,
   ShieldCheck,
+  Clock,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
 import { Input } from '@/components/ui/input'
@@ -124,7 +124,10 @@ export default function FarmerProfileView({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Dialog state
+  // Image dialog state
+  const [imageDialogOpen, setImageDialogOpen] = useState(false)
+
+  // Work request dialog state
   const [dialogOpen, setDialogOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
@@ -292,48 +295,33 @@ export default function FarmerProfileView({
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        {/* Back button skeleton */}
-        <div className="max-w-2xl mx-auto px-4 pt-4">
-          <Skeleton className="h-9 w-28 rounded-lg" />
+        {/* Hero skeleton */}
+        <div className="h-40 sm:h-48 bg-gradient-to-br from-amber-200 to-orange-300 dark:from-amber-950 dark:to-orange-950" />
+
+        {/* Back button + avatar skeleton */}
+        <div className="max-w-2xl mx-auto px-4 -mt-16 sm:-mt-18">
+          <Skeleton className="h-9 w-40 rounded-lg mb-2" />
+          <div className="flex flex-col items-center gap-3 mt-4">
+            <Skeleton className="h-32 w-32 sm:h-36 sm:w-36 rounded-full shrink-0" />
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-4 w-64" />
+            <div className="flex gap-2 mt-1">
+              <Skeleton className="h-7 w-20 rounded-full" />
+              <Skeleton className="h-7 w-16 rounded-full" />
+              <Skeleton className="h-7 w-24 rounded-full" />
+            </div>
+          </div>
         </div>
 
-        {/* Profile header skeleton */}
-        <div className="max-w-2xl mx-auto px-4 py-6">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                <Skeleton className="h-28 w-28 rounded-full shrink-0" />
-                <div className="flex-1 text-center sm:text-left space-y-3 w-full">
-                  <Skeleton className="h-7 w-48 mx-auto sm:mx-0" />
-                  <Skeleton className="h-4 w-64 mx-auto sm:mx-0" />
-                  <div className="flex gap-2 justify-center sm:justify-start">
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Stats skeleton */}
+        <div className="max-w-2xl mx-auto px-4 mt-6">
+          <Skeleton className="h-24 w-full rounded-2xl" />
+        </div>
 
-          {/* Farm details skeleton */}
-          <Card className="mt-4">
-            <CardContent className="p-6 space-y-4">
-              <Skeleton className="h-6 w-40 mb-4" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Skeleton className="h-16 w-full rounded-lg" />
-                <Skeleton className="h-16 w-full rounded-lg" />
-                <Skeleton className="h-16 w-full rounded-lg" />
-                <Skeleton className="h-16 w-full rounded-lg" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Action button skeleton */}
-          <Card className="mt-4">
-            <CardContent className="p-6">
-              <Skeleton className="h-12 w-full rounded-xl" />
-            </CardContent>
-          </Card>
+        {/* Details skeleton */}
+        <div className="max-w-2xl mx-auto px-4 mt-4 pb-8">
+          <Skeleton className="h-48 w-full rounded-2xl" />
+          <Skeleton className="h-32 w-full rounded-2xl mt-4" />
         </div>
       </div>
     )
@@ -350,7 +338,7 @@ export default function FarmerProfileView({
             className="gap-1 mb-4"
             onClick={onBack}
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" />
             वापस
           </Button>
           <Card>
@@ -369,7 +357,7 @@ export default function FarmerProfileView({
                 className="gap-2"
                 onClick={onBack}
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" />
                 वापस जाएं
               </Button>
             </CardContent>
@@ -379,333 +367,416 @@ export default function FarmerProfileView({
     )
   }
 
+  // ─── Computed Values ─────────────────────────────────────────────────────
+
+  const hasPhoto = !!farmer.user.profilePhoto
+
   // ─── Main Render ─────────────────────────────────────────────────────────
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Back Button */}
-      <div className="max-w-2xl mx-auto px-4 pt-4">
-        <Button
-          variant="ghost"
-          className="gap-1 text-muted-foreground hover:text-foreground rounded-lg"
-          onClick={onBack}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          वापस जाएं
-        </Button>
+      {/* ═══════════════════════════════════════════════════════════════════
+          HERO SECTION — Amber/Orange Gradient with Decorative Shapes
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 dark:from-amber-900 dark:via-orange-950 dark:to-amber-900 h-40 sm:h-48">
+        {/* Decorative translucent shapes */}
+        <div className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl" />
+        <div className="absolute top-4 right-10 h-32 w-32 rounded-full bg-orange-400/10 blur-2xl" />
+        <div className="absolute bottom-0 left-1/3 h-24 w-24 rounded-full bg-amber-300/10 blur-xl" />
+
+        {/* Subtle grid pattern overlay */}
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
+        />
+
+        {/* Back button overlaid on hero */}
+        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1 text-white/80 hover:text-white hover:bg-white/15 rounded-lg backdrop-blur-sm"
+            onClick={onBack}
+          >
+            <ChevronLeft className="h-4 w-4" />
+            <span className="hidden sm:inline">किसानों पर वापस जाएं</span>
+            <span className="sm:hidden">वापस</span>
+          </Button>
+        </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-4 space-y-4 pb-8">
-        {/* Profile Header Card */}
-        <motion.div initial="hidden" animate="visible" variants={fadeInUp}>
-          <Card className="overflow-hidden">
-            {/* Green accent bar */}
-            <div className="h-2 bg-gradient-to-r from-emerald-500 to-green-600" />
-            <CardContent className="p-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-                {/* Avatar */}
-                <Avatar className="h-[120px] w-[120px] border-4 border-emerald-100 dark:border-emerald-700 shrink-0 shadow-md">
+      {/* ═══════════════════════════════════════════════════════════════════
+          PROFILE HEADER — Overlapping Avatar + Name + Badges
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="max-w-2xl mx-auto px-4">
+        <div className="-mt-16 sm:-mt-18 relative z-10">
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp}>
+            <div className="flex flex-col items-center gap-3">
+              {/* Clickable Avatar */}
+              <div
+                className={`relative group ${hasPhoto ? 'cursor-pointer' : ''}`}
+                onClick={() => {
+                  if (hasPhoto) setImageDialogOpen(true)
+                }}
+                role={hasPhoto ? 'button' : undefined}
+                tabIndex={hasPhoto ? 0 : undefined}
+                onKeyDown={(e) => {
+                  if (hasPhoto && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault()
+                    setImageDialogOpen(true)
+                  }
+                }}
+              >
+                <div className="h-32 w-32 sm:h-36 sm:w-36 rounded-full border-4 border-white dark:border-gray-800 shadow-lg overflow-hidden bg-white dark:bg-gray-900">
                   {farmer.user.profilePhoto ? (
-                    <AvatarImage
+                    <img
                       src={farmer.user.profilePhoto}
                       alt={`${farmer.user.firstName} ${farmer.user.lastName}`}
-                      className="object-cover"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                     />
-                  ) : null}
-                  <AvatarFallback className="bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 font-bold text-3xl">
-                    {getInitials(farmer.user.firstName, farmer.user.lastName)}
-                  </AvatarFallback>
-                </Avatar>
-
-                {/* Info */}
-                <div className="flex-1 text-center sm:text-left">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-                    {farmer.user.firstName} {farmer.user.lastName}
-                  </h1>
-
-                  {/* Location - show basic (state/district) always */}
-                  <div className="flex items-center justify-center sm:justify-start gap-1.5 mt-1.5 text-muted-foreground text-sm">
-                    <MapPin className="h-4 w-4 shrink-0 text-emerald-600" />
-                    <span className="truncate">
-                      {isAuthenticated
-                        ? getFullAddress(farmer)
-                        : `${farmer.state}, ${farmer.district}`
-                      }
-                    </span>
-                  </div>
-
-                  {/* Badges - show farmer role always, others only when logged in */}
-                  <div className="flex items-center justify-center sm:justify-start gap-2 mt-3 flex-wrap">
-                    {/* Farmer Role Badge - always visible */}
-                    <Badge className="gap-1 px-2.5 py-0.5 bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-300 dark:border-emerald-700" variant="outline">
-                      <Sprout className="h-3.5 w-3.5" />
-                      किसान
-                    </Badge>
-
-                    {/* Gender - only when logged in */}
-                    {isAuthenticated && (
-                      <Badge variant="outline" className="gap-1 px-2.5 py-0.5">
-                        <User className="h-3.5 w-3.5" />
-                        {getGenderLabel(farmer.user.gender)}
-                      </Badge>
-                    )}
-
-                    {/* Age - only when logged in */}
-                    {isAuthenticated && farmer.user.age && (
-                      <Badge variant="outline" className="gap-1 px-2.5 py-0.5">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {farmer.user.age} वर्ष
-                      </Badge>
-                    )}
-
-                    {/* Farm type - only when logged in */}
-                    {isAuthenticated && farmer.farmType && (
-                      <Badge variant="outline" className="gap-1 px-2.5 py-0.5">
-                        <Sprout className="h-3.5 w-3.5" />
-                        {getFarmTypeLabel(farmer.farmType)}
-                      </Badge>
-                    )}
-                  </div>
-
-                  {/* Member Since - only when logged in */}
-                  {isAuthenticated && (
-                    <div className="mt-3 flex items-center justify-center sm:justify-start gap-1.5 text-xs text-muted-foreground">
-                      <Calendar className="h-3.5 w-3.5" />
-                      <span>सदस्य: {formatDate(farmer.user.createdAt)}</span>
+                  ) : (
+                    <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-800 dark:to-orange-800">
+                      <span className="text-4xl sm:text-5xl font-bold text-amber-700 dark:text-amber-200">
+                        {getInitials(farmer.user.firstName, farmer.user.lastName)}
+                      </span>
                     </div>
                   )}
                 </div>
+                {/* Click hint overlay */}
+                {hasPhoto && (
+                  <div className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/20 transition-colors duration-200 flex items-center justify-center">
+                    <Eye className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                  </div>
+                )}
               </div>
-            </CardContent>
-          </Card>
+
+              {/* Name */}
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground text-center mt-1">
+                {farmer.user.firstName} {farmer.user.lastName}
+              </h1>
+
+              {/* Location — show basic (state/district) always */}
+              <div className="flex items-center gap-1.5 text-muted-foreground text-sm">
+                <MapPin className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span className="truncate max-w-xs text-center">
+                  {isAuthenticated
+                    ? getFullAddress(farmer)
+                    : `${farmer.state}, ${farmer.district}`}
+                </span>
+              </div>
+
+              {/* Badges Row */}
+              <div className="flex items-center gap-2 flex-wrap justify-center mt-1">
+                {/* किसान role badge — always visible */}
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm">
+                  <Sprout className="h-3.5 w-3.5" />
+                  किसान
+                </span>
+
+                {/* Gender — only when logged in */}
+                {isAuthenticated && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-sm border border-white/20 text-foreground">
+                    <User className="h-3.5 w-3.5" />
+                    {getGenderLabel(farmer.user.gender)}
+                  </span>
+                )}
+
+                {/* Age — only when logged in */}
+                {isAuthenticated && farmer.user.age && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-sm border border-white/20 text-foreground">
+                    <Clock className="h-3.5 w-3.5" />
+                    {farmer.user.age} वर्ष
+                  </span>
+                )}
+
+                {/* Farm type — only when logged in */}
+                {isAuthenticated && farmer.farmType && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/25 text-amber-700 dark:text-amber-300 backdrop-blur-sm">
+                    <Sprout className="h-3.5 w-3.5" />
+                    {getFarmTypeLabel(farmer.farmType)}
+                  </span>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          STATS ROW — Amber-themed Glassmorphic Card
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="max-w-2xl mx-auto px-4 mt-6">
+        <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.1 }}>
+          <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
+            <div className="flex items-center justify-around divide-x divide-amber-200/50 dark:divide-amber-800/50">
+              {/* Farm Type */}
+              <div className="flex flex-col items-center px-4 flex-1">
+                <span className="text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-300">
+                  {farmer.farmType ? (
+                    <span className="text-sm sm:text-base">{getFarmTypeLabel(farmer.farmType)}</span>
+                  ) : (
+                    '—'
+                  )}
+                </span>
+                <span className="text-xs font-medium text-amber-600/80 dark:text-amber-400/80 mt-0.5">
+                  खेत का प्रकार
+                </span>
+              </div>
+
+              {/* Farm Name */}
+              <div className="flex flex-col items-center px-4 flex-1">
+                <span className="text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-300">
+                  {farmer.farmName ? (
+                    <span className="text-sm sm:text-base">{farmer.farmName}</span>
+                  ) : (
+                    '—'
+                  )}
+                </span>
+                <span className="text-xs font-medium text-amber-600/80 dark:text-amber-400/80 mt-0.5">
+                  खेत का नाम
+                </span>
+              </div>
+
+              {/* Member Since */}
+              <div className="flex flex-col items-center px-4 flex-1">
+                <span className="text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-300">
+                  <span className="text-sm sm:text-base">
+                    {new Date(farmer.user.createdAt).toLocaleDateString('hi-IN', { year: 'numeric' })}
+                  </span>
+                </span>
+                <span className="text-xs font-medium text-amber-600/80 dark:text-amber-400/80 mt-0.5">
+                  सदस्य
+                </span>
+              </div>
+            </div>
+          </div>
         </motion.div>
+      </div>
 
-        {/* ═══ NOT LOGGED IN: Show login prompt instead of full details ═══ */}
+      {/* ═══════════════════════════════════════════════════════════════════
+          CONTENT SECTIONS
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="max-w-2xl mx-auto px-4 mt-4 pb-8 space-y-4">
+        {/* ═══ NOT LOGGED IN: Show login prompt ═══ */}
         {!isAuthenticated && (
-          <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.1 }}>
-            {/* Login Required Card */}
-            <Card className="border-amber-200 dark:border-amber-800/50 overflow-hidden">
-              <div className="h-1.5 bg-gradient-to-r from-amber-400 to-orange-500" />
-              <CardContent className="p-6">
-                <div className="text-center space-y-4">
-                  {/* Lock Icon */}
-                  <div className="relative mx-auto w-fit">
-                    <div className="h-20 w-20 rounded-full bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center">
-                      <Lock className="h-9 w-9 text-amber-500" />
-                    </div>
-                    <div className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center border-2 border-background">
-                      <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                    </div>
-                  </div>
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.15 }}>
+            <div className="relative rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-200/60 dark:border-amber-800/40 p-6 text-center overflow-hidden">
+              {/* Decorative blob */}
+              <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-amber-200/30 dark:bg-amber-700/20 blur-2xl" />
 
-                  <div>
-                    <h3 className="text-lg font-bold text-foreground">
-                      पूरी जानकारी देखने के लिए लॉगिन करें
-                    </h3>
-                    <p className="text-sm text-muted-foreground mt-1.5 max-w-sm mx-auto leading-relaxed">
-                      किसान की संपर्क जानकारी, खेत का विवरण, पूरा पता और काम की मांग भेजने के लिए लॉगिन ज़रूरी है।
-                    </p>
+              <div className="relative z-10 flex flex-col items-center gap-3">
+                <div className="relative mx-auto w-fit">
+                  <div className="h-20 w-20 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                    <Lock className="h-9 w-9 text-amber-600 dark:text-amber-400" />
                   </div>
-
-                  {/* What you'll see after login */}
-                  <div className="bg-muted/50 rounded-xl p-4 max-w-sm mx-auto">
-                    <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">लॉगिन के बाद ये दिखेगा:</h4>
-                    <ul className="text-sm text-foreground space-y-2 text-left">
-                      <li className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-emerald-500 shrink-0" />
-                        <span>फ़ोन नंबर और ईमेल</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Sprout className="h-4 w-4 text-emerald-500 shrink-0" />
-                        <span>खेत का नाम और प्रकार</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-emerald-500 shrink-0" />
-                        <span>पूरा पता (गाँव, ब्लॉक, वार्ड, पिन कोड)</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Send className="h-4 w-4 text-emerald-500 shrink-0" />
-                        <span>काम की मांग भेजने का विकल्प</span>
-                      </li>
-                    </ul>
+                  <div className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center border-2 border-background">
+                    <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   </div>
-
-                  <Button
-                    size="lg"
-                    className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white gap-2 px-8 shadow-lg shadow-emerald-500/25"
-                    onClick={onLoginRequired}
-                  >
-                    <ShieldCheck className="h-4 w-4" />
-                    लॉगिन करें
-                  </Button>
                 </div>
-              </CardContent>
-            </Card>
+
+                <h3 className="text-lg font-bold text-foreground">
+                  पूरी जानकारी देखने के लिए लॉगिन करें
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
+                  किसान की संपर्क जानकारी, खेत का विवरण, पूरा पता और काम की मांग भेजने के लिए लॉगिन ज़रूरी है।
+                </p>
+
+                {/* What you'll see after login */}
+                <div className="bg-white/50 dark:bg-black/20 backdrop-blur-sm rounded-xl p-4 max-w-sm w-full border border-amber-100 dark:border-amber-800/30">
+                  <h4 className="text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-3">लॉगिन के बाद ये दिखेगा:</h4>
+                  <ul className="text-sm text-foreground space-y-2 text-left">
+                    <li className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-amber-500 shrink-0" />
+                      <span>फ़ोन नंबर और ईमेल</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Sprout className="h-4 w-4 text-amber-500 shrink-0" />
+                      <span>खेत का नाम और प्रकार</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-amber-500 shrink-0" />
+                      <span>पूरा पता (गाँव, ब्लॉक, वार्ड, पिन कोड)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Send className="h-4 w-4 text-amber-500 shrink-0" />
+                      <span>काम की मांग भेजने का विकल्प</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <Button
+                  size="lg"
+                  className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 text-white gap-2 px-8 shadow-lg shadow-amber-500/25 mt-1"
+                  onClick={onLoginRequired}
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  लॉगिन करें
+                </Button>
+              </div>
+            </div>
           </motion.div>
         )}
 
         {/* ═══ LOGGED IN: Show all details ═══ */}
         {isAuthenticated && (
           <>
-            {/* Farm Details Card */}
-            <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.1 }}>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Sprout className="h-5 w-5 text-emerald-600" />
-                    खेत का विवरण
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-4 pt-0">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* Farm Name */}
-                    {farmer.farmName && (
-                      <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-xl p-3.5">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Sprout className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wide">
-                            खेत का नाम
-                          </span>
-                        </div>
-                        <div className="text-sm font-semibold text-foreground">
-                          {farmer.farmName}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Farm Type */}
-                    {farmer.farmType && (
-                      <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-xl p-3.5">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Landmark className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wide">
-                            खेत का प्रकार
-                          </span>
-                        </div>
-                        <div className="text-sm font-semibold text-foreground">
-                          {getFarmTypeLabel(farmer.farmType)}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* State */}
-                    <div className="bg-gray-50 dark:bg-muted/50 rounded-xl p-3.5">
+            {/* Farm Details Card — Glassmorphic */}
+            <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.15 }}>
+              <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-4">
+                  <Sprout className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  खेत का विवरण
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Farm Name */}
+                  {farmer.farmName && (
+                    <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
                       <div className="flex items-center gap-2 mb-1">
-                        <Landmark className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                        <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
-                          राज्य
+                        <Sprout className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                        <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium uppercase tracking-wide">
+                          खेत का नाम
                         </span>
                       </div>
                       <div className="text-sm font-semibold text-foreground">
-                        {farmer.state}
+                        {farmer.farmName}
                       </div>
                     </div>
+                  )}
 
-                    {/* District */}
-                    <div className="bg-gray-50 dark:bg-muted/50 rounded-xl p-3.5">
+                  {/* Farm Type */}
+                  {farmer.farmType && (
+                    <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
                       <div className="flex items-center gap-2 mb-1">
-                        <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                        <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
-                          ज़िला
+                        <Landmark className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                        <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium uppercase tracking-wide">
+                          खेत का प्रकार
                         </span>
                       </div>
                       <div className="text-sm font-semibold text-foreground">
-                        {farmer.district}
+                        {getFarmTypeLabel(farmer.farmType)}
                       </div>
                     </div>
+                  )}
 
-                    {/* Block */}
-                    {farmer.block && (
-                      <div className="bg-gray-50 dark:bg-muted/50 rounded-xl p-3.5">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Landmark className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
-                            ब्लॉक
-                          </span>
-                        </div>
-                        <div className="text-sm font-semibold text-foreground">
-                          {farmer.block}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Village */}
-                    {farmer.village && (
-                      <div className="bg-gray-50 dark:bg-muted/50 rounded-xl p-3.5">
-                        <div className="flex items-center gap-2 mb-1">
-                          <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
-                            गाँव
-                          </span>
-                        </div>
-                        <div className="text-sm font-semibold text-foreground">
-                          {farmer.village}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Ward No */}
-                    {farmer.wardNo && (
-                      <div className="bg-gray-50 dark:bg-muted/50 rounded-xl p-3.5">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Landmark className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
-                            वार्ड नंबर
-                          </span>
-                        </div>
-                        <div className="text-sm font-semibold text-foreground">
-                          {farmer.wardNo}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Pincode */}
-                    {farmer.pincode && (
-                      <div className="bg-gray-50 dark:bg-muted/50 rounded-xl p-3.5">
-                        <div className="flex items-center gap-2 mb-1">
-                          <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
-                            पिन कोड
-                          </span>
-                        </div>
-                        <div className="text-sm font-semibold text-foreground">
-                          {farmer.pincode}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Full Address */}
-                  <Separator className="my-4" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2">
-                      <MapPin className="h-4 w-4 text-emerald-600" />
-                      पूरा पता
-                    </h3>
-                    <div className="bg-gray-50 dark:bg-muted/50 rounded-lg p-3">
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {getFullAddress(farmer)}
-                      </p>
+                  {/* State */}
+                  <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Landmark className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                      <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
+                        राज्य
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-foreground">
+                      {farmer.state}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+
+                  {/* District */}
+                  <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
+                    <div className="flex items-center gap-2 mb-1">
+                      <MapPin className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                      <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
+                        ज़िला
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-foreground">
+                      {farmer.district}
+                    </div>
+                  </div>
+
+                  {/* Block */}
+                  {farmer.block && (
+                    <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Landmark className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                        <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
+                          ब्लॉक
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold text-foreground">
+                        {farmer.block}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Village */}
+                  {farmer.village && (
+                    <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <MapPin className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                        <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
+                          गाँव
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold text-foreground">
+                        {farmer.village}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Ward No */}
+                  {farmer.wardNo && (
+                    <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Landmark className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                        <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
+                          वार्ड नंबर
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold text-foreground">
+                        {farmer.wardNo}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Pincode */}
+                  {farmer.pincode && (
+                    <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <MapPin className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                        <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">
+                          पिन कोड
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold text-foreground">
+                        {farmer.pincode}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Full Address */}
+                <Separator className="my-4 opacity-30" />
+                <div>
+                  <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2">
+                    <MapPin className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    पूरा पता
+                  </h4>
+                  <div className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-lg p-3 border border-amber-100/60 dark:border-amber-800/30">
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {getFullAddress(farmer)}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </motion.div>
 
-            {/* Contact Info Card */}
-            <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.15 }}>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Phone className="h-5 w-5 text-emerald-600" />
-                    संपर्क जानकारी
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-4 pt-0 space-y-3">
+            {/* Contact Info Card — Glassmorphic */}
+            <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.2 }}>
+              <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-4">
+                  <Phone className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  संपर्क जानकारी
+                </h3>
+                <div className="space-y-3">
                   {/* Phone */}
-                  <div className="flex items-center gap-3 bg-gray-50 dark:bg-muted/50 rounded-xl p-3.5">
-                    <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center shrink-0">
-                      <Phone className="h-5 w-5 text-emerald-600" />
+                  <div className="flex items-center gap-3 bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
+                    <div className="h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
+                      <Phone className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs text-muted-foreground font-medium">फ़ोन नंबर</div>
@@ -716,9 +787,9 @@ export default function FarmerProfileView({
                   </div>
 
                   {/* Email */}
-                  <div className="flex items-center gap-3 bg-gray-50 dark:bg-muted/50 rounded-xl p-3.5">
-                    <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center shrink-0">
-                      <Mail className="h-5 w-5 text-emerald-600" />
+                  <div className="flex items-center gap-3 bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-xl p-3.5 border border-amber-100/60 dark:border-amber-800/30">
+                    <div className="h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
+                      <Mail className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs text-muted-foreground font-medium">ईमेल</div>
@@ -727,39 +798,37 @@ export default function FarmerProfileView({
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </motion.div>
 
-            {/* Action Section - Send Work Request */}
-            <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.2 }}>
-              <Card>
-                <CardContent className="p-6">
-                  <div className="text-center space-y-3">
-                    <div className="h-14 w-14 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center mx-auto">
-                      <Send className="h-7 w-7 text-emerald-600" />
-                    </div>
-                    <h3 className="text-base font-semibold text-foreground">
-                      इस किसान को काम की मांग भेजें
-                    </h3>
-                    <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                      किसान को अपनी काम की ज़रूरत भेजें। किसान आपसे संपर्क कर सकते हैं।
-                    </p>
-                    <Button
-                      size="lg"
-                      className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white gap-2 px-8 shadow-lg shadow-emerald-500/25"
-                      onClick={handleOpenDialog}
-                    >
-                      <Send className="h-4 w-4" />
-                      काम की मांग भेजें
-                    </Button>
+            {/* Action Section — Send Work Request — Glassmorphic */}
+            <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.25 }}>
+              <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-6 text-center">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="h-14 w-14 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
+                    <Send className="h-7 w-7 text-amber-600 dark:text-amber-400" />
                   </div>
-                </CardContent>
-              </Card>
+                  <h3 className="text-base font-semibold text-foreground">
+                    इस किसान को काम की मांग भेजें
+                  </h3>
+                  <p className="text-sm text-muted-foreground max-w-sm">
+                    किसान को अपनी काम की ज़रूरत भेजें। किसान आपसे संपर्क कर सकते हैं।
+                  </p>
+                  <Button
+                    size="lg"
+                    className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 text-white gap-2 px-8 shadow-lg shadow-amber-500/25"
+                    onClick={handleOpenDialog}
+                  >
+                    <Send className="h-4 w-4" />
+                    काम की मांग भेजें
+                  </Button>
+                </div>
+              </div>
             </motion.div>
 
             {/* Member Since Footer */}
-            <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.25 }}>
+            <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.3 }}>
               <div className="text-center text-xs text-muted-foreground py-2">
                 <Calendar className="h-3.5 w-3.5 inline-block mr-1" />
                 इस किसान ने {formatDate(farmer.createdAt)} को पंजीकरण किया
@@ -770,8 +839,29 @@ export default function FarmerProfileView({
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
+          AVATAR CLICK → FULL IMAGE DIALOG
+          ═══════════════════════════════════════════════════════════════════ */}
+      <Dialog open={imageDialogOpen} onOpenChange={setImageDialogOpen}>
+        <DialogContent className="sm:max-w-lg p-2 overflow-hidden bg-black/90 backdrop-blur-md border-white/10">
+          <DialogTitle className="sr-only">
+            {farmer.user.firstName} {farmer.user.lastName} — प्रोफ़ाइल फ़ोटो
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            प्रोफ़ाइल फ़ोटो बड़े आकार में
+          </DialogDescription>
+          {farmer.user.profilePhoto && (
+            <img
+              src={farmer.user.profilePhoto}
+              alt={`${farmer.user.firstName} ${farmer.user.lastName}`}
+              className="w-full h-auto max-h-[80vh] object-contain rounded-xl"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* ═══════════════════════════════════════════════════════════════════
           WORK REQUEST DIALOG
-      ═══════════════════════════════════════════════════════════════════ */}
+          ═══════════════════════════════════════════════════════════════════ */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className={cn(
           "max-w-lg",
@@ -779,12 +869,12 @@ export default function FarmerProfileView({
         )}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
-              <Send className="h-5 w-5 text-emerald-600" />
+              <Send className="h-5 w-5 text-amber-600" />
               काम की मांग भेजें
             </DialogTitle>
             <DialogDescription>
               <span className="flex items-center gap-1.5">
-                <Sprout className="h-3.5 w-3.5 text-emerald-500" />
+                <Sprout className="h-3.5 w-3.5 text-amber-500" />
                 <span className="font-medium text-foreground">
                   {farmer.user.firstName} {farmer.user.lastName}
                 </span>
@@ -895,7 +985,7 @@ export default function FarmerProfileView({
             <Button
               onClick={handleSubmitRequest}
               disabled={submitting || !form.title.trim()}
-              className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white gap-2"
+              className="flex-1 sm:flex-none bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 text-white gap-2"
             >
               {submitting ? (
                 <>

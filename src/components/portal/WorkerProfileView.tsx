@@ -13,14 +13,19 @@ import {
   Star,
   Eye,
   Lock,
+  Sparkles,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Separator } from '@/components/ui/separator'
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog'
 
 import { useAuthStore } from '@/store/auth-store'
 
@@ -98,11 +103,11 @@ export default function WorkerProfileView({
   onLoginRequired,
 }: WorkerProfileViewProps) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  const user = useAuthStore((s) => s.user)
 
   const [worker, setWorker] = useState<WorkerDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [imageDialogOpen, setImageDialogOpen] = useState(false)
 
   // ─── Fetch Worker ────────────────────────────────────────────────────────
 
@@ -147,6 +152,11 @@ export default function WorkerProfileView({
     return parts.join(', ')
   }
 
+  function getBasicLocation(w: WorkerDetail) {
+    const parts = [w.district, w.state].filter(Boolean)
+    return parts.join(', ')
+  }
+
   function getContactLink(type: 'tel' | 'sms' | 'whatsapp', phone: string) {
     const cleanPhone = phone.replace(/\D/g, '')
     switch (type) {
@@ -174,57 +184,42 @@ export default function WorkerProfileView({
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        {/* Back button skeleton */}
-        <div className="max-w-3xl mx-auto px-4 pt-4">
-          <Skeleton className="h-9 w-24 rounded-lg" />
+        {/* Hero skeleton */}
+        <div className="h-40 sm:h-48 bg-gradient-to-br from-emerald-200 to-teal-300 dark:from-emerald-950 dark:to-teal-950" />
+
+        {/* Back button + avatar skeleton */}
+        <div className="max-w-3xl mx-auto px-4 -mt-16 sm:-mt-18">
+          <Skeleton className="h-9 w-40 rounded-lg mb-2" />
+          <div className="flex flex-col items-center gap-3 mt-4">
+            <Skeleton className="h-32 w-32 sm:h-36 sm:w-36 rounded-full shrink-0" />
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-4 w-64" />
+            <div className="flex gap-2 mt-1">
+              <Skeleton className="h-7 w-20 rounded-full" />
+              <Skeleton className="h-7 w-16 rounded-full" />
+              <Skeleton className="h-7 w-24 rounded-full" />
+            </div>
+          </div>
         </div>
 
-        {/* Profile header skeleton */}
-        <div className="max-w-3xl mx-auto px-4 py-6">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                <Skeleton className="h-28 w-28 rounded-full shrink-0" />
-                <div className="flex-1 text-center sm:text-left space-y-3 w-full">
-                  <Skeleton className="h-7 w-48 mx-auto sm:mx-0" />
-                  <Skeleton className="h-4 w-64 mx-auto sm:mx-0" />
-                  <div className="flex gap-2 justify-center sm:justify-start">
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                    <Skeleton className="h-6 w-20 rounded-full" />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Stats skeleton */}
+        <div className="max-w-3xl mx-auto px-4 mt-6">
+          <Skeleton className="h-24 w-full rounded-2xl" />
+        </div>
 
-          {/* Contact skeleton */}
-          <Card className="mt-4">
-            <CardContent className="p-6">
-              <Skeleton className="h-6 w-40 mb-4" />
-              <div className="flex gap-3">
-                <Skeleton className="h-12 flex-1 rounded-lg" />
-                <Skeleton className="h-12 flex-1 rounded-lg" />
-                <Skeleton className="h-12 flex-1 rounded-lg" />
-              </div>
-            </CardContent>
-          </Card>
+        {/* Action buttons skeleton */}
+        <div className="max-w-3xl mx-auto px-4 mt-4">
+          <div className="grid grid-cols-3 gap-3">
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
+          </div>
+        </div>
 
-          {/* Details skeleton */}
-          <Card className="mt-4">
-            <CardContent className="p-6 space-y-4">
-              <Skeleton className="h-5 w-32" />
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-5 w-32" />
-              <Skeleton className="h-4 w-64" />
-              <Skeleton className="h-5 w-32" />
-              <div className="flex gap-2 flex-wrap">
-                <Skeleton className="h-6 w-20 rounded-full" />
-                <Skeleton className="h-6 w-24 rounded-full" />
-                <Skeleton className="h-6 w-16 rounded-full" />
-              </div>
-            </CardContent>
-          </Card>
+        {/* Details skeleton */}
+        <div className="max-w-3xl mx-auto px-4 mt-4 pb-8">
+          <Skeleton className="h-48 w-full rounded-2xl" />
+          <Skeleton className="h-32 w-full rounded-2xl mt-4" />
         </div>
       </div>
     )
@@ -274,369 +269,425 @@ export default function WorkerProfileView({
 
   const skillsGrouped = getSkillsGrouped(worker.skills)
   const hasPhone = worker.user.phone && worker.user.phone.length > 0
+  const hasPhoto = !!worker.user.profilePhoto
+  const skillsCount = worker.skills.length
 
   // ─── Main Render ─────────────────────────────────────────────────────────
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Back Button */}
-      <div className="max-w-3xl mx-auto px-4 pt-4">
-        <Button
-          variant="ghost"
-          className="gap-1 text-muted-foreground hover:text-foreground rounded-lg"
-          onClick={onBack}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          मजदूरों पर वापस जाएं
-        </Button>
+      {/* ═══════════════════════════════════════════════════════════════════
+          HERO SECTION — Gradient Background with Decorative Shapes
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-emerald-500 via-green-600 to-teal-700 dark:from-emerald-900 dark:via-green-950 dark:to-teal-950 h-40 sm:h-48">
+        {/* Decorative translucent shapes */}
+        <div className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-emerald-400/10 blur-2xl" />
+        <div className="absolute top-4 right-10 h-32 w-32 rounded-full bg-teal-400/10 blur-2xl" />
+        <div className="absolute bottom-0 left-1/3 h-24 w-24 rounded-full bg-green-400/10 blur-xl" />
+
+        {/* Subtle grid pattern overlay */}
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
+        />
+
+        {/* Back button overlaid on hero */}
+        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1 text-white/80 hover:text-white hover:bg-white/15 rounded-lg backdrop-blur-sm"
+            onClick={onBack}
+          >
+            <ChevronLeft className="h-4 w-4" />
+            <span className="hidden sm:inline">मजदूरों पर वापस जाएं</span>
+            <span className="sm:hidden">वापस</span>
+          </Button>
+        </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 py-4 space-y-4">
-        {/* Profile Header */}
-        <motion.div initial="hidden" animate="visible" variants={fadeInUp}>
-          <Card className="overflow-hidden">
-            {/* Green accent bar */}
-            <div className="h-2 bg-gradient-to-r from-emerald-500 to-green-600" />
-            <CardContent className="p-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-                {/* Avatar */}
-                <Avatar className="h-[120px] w-[120px] border-4 border-emerald-100 dark:border-emerald-700 shrink-0 shadow-md">
+      {/* ═══════════════════════════════════════════════════════════════════
+          PROFILE HEADER — Overlapping Avatar + Name + Badges
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="max-w-3xl mx-auto px-4">
+        <div className="-mt-16 sm:-mt-18 relative z-10">
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp}>
+            <div className="flex flex-col items-center gap-3">
+              {/* Clickable Avatar */}
+              <div
+                className={`relative cursor-pointer group ${hasPhoto ? 'cursor-pointer' : ''}`}
+                onClick={() => {
+                  if (hasPhoto) setImageDialogOpen(true)
+                }}
+                role={hasPhoto ? 'button' : undefined}
+                tabIndex={hasPhoto ? 0 : undefined}
+                onKeyDown={(e) => {
+                  if (hasPhoto && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault()
+                    setImageDialogOpen(true)
+                  }
+                }}
+              >
+                <div className="h-32 w-32 sm:h-36 sm:w-36 rounded-full border-4 border-white dark:border-gray-800 shadow-lg overflow-hidden bg-white dark:bg-gray-900">
                   {worker.user.profilePhoto ? (
-                    <AvatarImage
+                    <img
                       src={worker.user.profilePhoto}
                       alt={`${worker.user.firstName} ${worker.user.lastName}`}
-                      className="object-cover"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                     />
-                  ) : null}
-                  <AvatarFallback className="bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 font-bold text-3xl">
-                    {getInitials(worker.user.firstName, worker.user.lastName)}
-                  </AvatarFallback>
-                </Avatar>
-
-                {/* Info */}
-                <div className="flex-1 text-center sm:text-left">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-                    {worker.user.firstName} {worker.user.lastName}
-                  </h1>
-
-                  {/* Location */}
-                  <div className="flex items-center justify-center sm:justify-start gap-1.5 mt-1.5 text-muted-foreground text-sm">
-                    <MapPin className="h-4 w-4 shrink-0 text-emerald-600" />
-                    <span className="truncate">{getFullAddress(worker)}</span>
-                  </div>
-
-                  {/* Badges */}
-                  <div className="flex items-center justify-center sm:justify-start gap-2 mt-3 flex-wrap">
-                    {/* Gender */}
-                    <Badge variant="outline" className="gap-1 px-2.5 py-0.5">
-                      <User className="h-3.5 w-3.5" />
-                      {worker.user.gender === 'male'
-                        ? 'पुरुष'
-                        : worker.user.gender === 'female'
-                          ? 'महिला'
-                          : 'अन्य'}
-                    </Badge>
-
-                    {/* Age */}
-                    {worker.user.age && (
-                      <Badge variant="outline" className="gap-1 px-2.5 py-0.5">
-                        <Clock className="h-3.5 w-3.5" />
-                        {worker.user.age} वर्ष
-                      </Badge>
-                    )}
-
-                    {/* Availability */}
-                    <Badge
-                      className={`gap-1 px-2.5 py-0.5 ${
-                        worker.isAvailable
-                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-300 dark:border-emerald-700'
-                          : 'bg-red-100 text-red-800 border-red-200'
-                      }`}
-                      variant="outline"
-                    >
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          worker.isAvailable ? 'bg-emerald-500' : 'bg-red-500'
-                        }`}
-                      />
-                      {worker.isAvailable ? 'खाली है ✓' : 'काम पर है ⏳'}
-                    </Badge>
-                  </div>
-
-                  {/* Rates - Prominent */}
-                  <div className="mt-4 flex items-center justify-center sm:justify-start gap-3">
-                    {worker.hourlyRate > 0 && (
-                      <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-lg px-3 py-1.5">
-                        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wide">
-                          घंटेवार दर
-                        </div>
-                        <div className="text-lg font-bold text-emerald-700 dark:text-emerald-300">
-                          ₹{worker.hourlyRate}
-                          <span className="text-xs font-normal text-emerald-500">/घंटा</span>
-                        </div>
-                      </div>
-                    )}
-                    {worker.dailyRate > 0 && (
-                      <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-lg px-3 py-1.5">
-                        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium uppercase tracking-wide">
-                          दैनिक दर
-                        </div>
-                        <div className="text-lg font-bold text-emerald-700 dark:text-emerald-300">
-                          ₹{worker.dailyRate}
-                          <span className="text-xs font-normal text-emerald-500">/दिन</span>
-                        </div>
-                      </div>
-                    )}
-                    {worker.hourlyRate === 0 && worker.dailyRate === 0 && (
-                      <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-lg px-3 py-1.5">
-                        <div className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                          बातचीत संभव दर
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  ) : (
+                    <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-800 dark:to-teal-800">
+                      <span className="text-4xl sm:text-5xl font-bold text-emerald-700 dark:text-emerald-200">
+                        {getInitials(worker.user.firstName, worker.user.lastName)}
+                      </span>
+                    </div>
+                  )}
                 </div>
+                {/* Click hint overlay */}
+                {hasPhoto && (
+                  <div className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/20 transition-colors duration-200 flex items-center justify-center">
+                    <Eye className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                  </div>
+                )}
               </div>
-            </CardContent>
-          </Card>
-        </motion.div>
 
-        {/* Contact Section */}
+              {/* Name */}
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground text-center mt-1">
+                {worker.user.firstName} {worker.user.lastName}
+              </h1>
+
+              {/* Location */}
+              <div className="flex items-center gap-1.5 text-muted-foreground text-sm">
+                <MapPin className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span className="truncate max-w-xs text-center">
+                  {isAuthenticated ? getFullAddress(worker) : getBasicLocation(worker)}
+                </span>
+              </div>
+
+              {/* Badges Row */}
+              <div className="flex items-center gap-2 flex-wrap justify-center mt-1">
+                {/* Availability status — glassmorphic pill */}
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm border ${
+                    worker.isAvailable
+                      ? 'bg-emerald-500/15 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-amber-500/15 border-amber-500/25 text-amber-700 dark:text-amber-300'
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      worker.isAvailable ? 'bg-emerald-500' : 'bg-amber-500'
+                    }`}
+                  />
+                  {worker.isAvailable ? 'खाली है ✓' : 'काम पर है ⏳'}
+                </span>
+
+                {/* Gender pill */}
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-sm border border-white/20 text-foreground">
+                  <User className="h-3.5 w-3.5" />
+                  {worker.user.gender === 'male'
+                    ? 'पुरुष'
+                    : worker.user.gender === 'female'
+                      ? 'महिला'
+                      : 'अन्य'}
+                </span>
+
+                {/* Age pill */}
+                {worker.user.age && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-sm border border-white/20 text-foreground">
+                    <Clock className="h-3.5 w-3.5" />
+                    {worker.user.age} वर्ष
+                  </span>
+                )}
+
+                {/* मजदूर role badge */}
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  मजदूर
+                </span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          STATS ROW — Glassmorphic Card
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="max-w-3xl mx-auto px-4 mt-6">
         <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.1 }}>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Phone className="h-5 w-5 text-emerald-600" />
-                संपर्क जानकारी
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-              {isAuthenticated && hasPhone ? (
-                <div className="space-y-4">
-                  {/* Phone Number Display */}
-                  <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-xl p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
-                        <Phone className="h-5 w-5 text-emerald-600" />
-                      </div>
-                      <div>
-                        <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">फ़ोन नंबर</div>
-                        <div className="text-lg font-bold text-emerald-800 dark:text-emerald-300">
-                          +91 {worker.user.phone}
-                        </div>
-                      </div>
-                    </div>
-                    <Badge variant="outline" className="bg-white dark:bg-card border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 gap-1">
-                      <Shield className="h-3 w-3" />
-                      सत्यापित
-                    </Badge>
-                  </div>
+          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+            <div className="flex items-center justify-around divide-x divide-emerald-200/50 dark:divide-emerald-800/50">
+              {/* Skills Count */}
+              <div className="flex flex-col items-center px-4 flex-1">
+                <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                  {skillsCount}
+                </span>
+                <span className="text-xs font-medium text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
+                  कौशल
+                </span>
+              </div>
 
-                  {/* Contact Action Buttons */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <a
-                      href={getContactLink('tel', worker.user.phone!)}
-                      className="flex flex-col items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white rounded-xl p-4 transition-all active:scale-95 min-h-[80px] justify-center"
-                    >
-                      <Phone className="h-6 w-6" />
-                      <span className="text-xs font-semibold">अभी कॉल करें</span>
-                    </a>
-                    <a
-                      href={getContactLink('sms', worker.user.phone!)}
-                      className="flex flex-col items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl p-4 transition-all active:scale-95 min-h-[80px] justify-center"
-                    >
-                      <MessageCircle className="h-6 w-6" />
-                      <span className="text-xs font-semibold">संदेश</span>
-                    </a>
-                    <a
-                      href={getContactLink('whatsapp', worker.user.phone!)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex flex-col items-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl p-4 transition-all active:scale-95 min-h-[80px] justify-center"
-                    >
-                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current">
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                      </svg>
-                      <span className="text-xs font-semibold">WhatsApp</span>
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                /* Not logged in or no phone - show blurred overlay */
-                <div className="relative rounded-xl bg-gray-50 dark:bg-muted/50 p-6 text-center overflow-hidden">
-                  {/* Blurred content hint */}
-                  <div className="absolute inset-0 flex items-center justify-center backdrop-blur-[3px] bg-white/60 dark:bg-background/60 z-10">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="h-14 w-14 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">
-                        <Lock className="h-7 w-7 text-emerald-600" />
-                      </div>
-                      <h3 className="text-base font-semibold text-foreground">
-                        संपर्क विवरण देखने के लिए लॉगिन करें
-                      </h3>
-                      <p className="text-sm text-muted-foreground max-w-[240px]">
-                        फ़ोन नंबर देखने और इस मजदूर से सीधे संपर्क करने के लिए साइन इन करें।
-                      </p>
-                      <Button
-                        onClick={onLoginRequired}
-                        className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white gap-2 mt-1"
-                      >
-                        <Shield className="h-4 w-4" />
-                        लॉगिन / रजिस्टर
-                      </Button>
-                    </div>
-                  </div>
+              {/* Rate */}
+              <div className="flex flex-col items-center px-4 flex-1">
+                {(worker.hourlyRate > 0 || worker.dailyRate > 0) ? (
+                  <>
+                    <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                      {worker.dailyRate > 0 ? `₹${worker.dailyRate}` : `₹${worker.hourlyRate}`}
+                    </span>
+                    <span className="text-xs font-medium text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
+                      {worker.dailyRate > 0 ? 'दर /दिन' : 'दर /घंटा'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-lg font-bold text-emerald-700 dark:text-emerald-300">
+                      बातचीत
+                    </span>
+                    <span className="text-xs font-medium text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
+                      दर / संभावित
+                    </span>
+                  </>
+                )}
+              </div>
 
-                  {/* Hidden placeholder content to create height */}
-                  <div className="opacity-0 pointer-events-none">
-                    <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-xl p-4 flex items-center gap-3 mb-4">
-                      <div className="h-10 w-10 rounded-full bg-emerald-100" />
-                      <div className="h-6 w-32 bg-gray-200 dark:bg-muted rounded" />
-                    </div>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="h-[80px] bg-gray-200 dark:bg-muted rounded-xl" />
-                      <div className="h-[80px] bg-gray-200 dark:bg-muted rounded-xl" />
-                      <div className="h-[80px] bg-gray-200 dark:bg-muted rounded-xl" />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              {/* Experience */}
+              <div className="flex flex-col items-center px-4 flex-1">
+                <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                  {worker.experience ? (
+                    <span className="text-lg">{worker.experience}</span>
+                  ) : (
+                    '—'
+                  )}
+                </span>
+                <span className="text-xs font-medium text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
+                  अनुभव
+                </span>
+              </div>
+            </div>
+          </div>
         </motion.div>
+      </div>
 
-        {/* Large Action Buttons (when logged in with phone) */}
-        {isAuthenticated && hasPhone && (
-          <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.15 }}>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* ═══════════════════════════════════════════════════════════════════
+          QUICK ACTION BUTTONS ROW
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="max-w-3xl mx-auto px-4 mt-4">
+        <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.15 }}>
+          {isAuthenticated && hasPhone ? (
+            <div className="grid grid-cols-3 gap-3">
+              {/* Call Button */}
               <a
                 href={getContactLink('tel', worker.user.phone!)}
-                className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white rounded-xl p-4 transition-all active:scale-[0.98] shadow-sm hover:shadow-md"
+                className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white rounded-xl p-3.5 transition-all active:scale-[0.97] shadow-sm hover:shadow-md"
               >
-                <Phone className="h-5 w-5" />
-                <div className="text-left">
-                  <div className="text-xs font-medium opacity-80">अभी कॉल करें</div>
-                  <div className="font-bold text-sm">+91 {worker.user.phone}</div>
+                <Phone className="h-5 w-5 shrink-0" />
+                <div className="text-left min-w-0">
+                  <div className="text-[11px] font-medium opacity-80 leading-tight">अभी कॉल करें</div>
+                  <div className="font-bold text-xs truncate">+91 {worker.user.phone}</div>
                 </div>
               </a>
+
+              {/* WhatsApp Button */}
               <a
                 href={getContactLink('whatsapp', worker.user.phone!)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl p-4 transition-all active:scale-[0.98] shadow-sm hover:shadow-md"
+                className="flex items-center justify-center gap-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl p-3.5 transition-all active:scale-[0.97] shadow-sm hover:shadow-md"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current shrink-0">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                 </svg>
-                <div className="text-left">
-                  <div className="text-xs font-medium opacity-80">WhatsApp</div>
-                  <div className="font-bold text-sm">अभी चैट करें</div>
+                <div className="text-left min-w-0">
+                  <div className="text-[11px] font-medium opacity-80 leading-tight">WhatsApp</div>
+                  <div className="font-bold text-xs">अभी चैट करें</div>
                 </div>
               </a>
+
+              {/* SMS Button */}
               <a
                 href={getContactLink('sms', worker.user.phone!)}
-                className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl p-4 transition-all active:scale-[0.98] shadow-sm hover:shadow-md"
+                className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl p-3.5 transition-all active:scale-[0.97] shadow-sm hover:shadow-md"
               >
                 <MessageCircle className="h-5 w-5 shrink-0" />
-                <div className="text-left">
-                  <div className="text-xs font-medium opacity-80">SMS / संदेश</div>
-                  <div className="font-bold text-sm">संदेश भेजें</div>
+                <div className="text-left min-w-0">
+                  <div className="text-[11px] font-medium opacity-80 leading-tight">संदेश</div>
+                  <div className="font-bold text-xs">संदेश भेजें</div>
                 </div>
               </a>
+            </div>
+          ) : (
+            /* Login Required Card */
+            <div className="relative rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-200/60 dark:border-amber-800/40 p-6 text-center overflow-hidden">
+              {/* Decorative blob */}
+              <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-amber-200/30 dark:bg-amber-700/20 blur-2xl" />
+
+              <div className="relative z-10 flex flex-col items-center gap-3">
+                <div className="h-14 w-14 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
+                  <Lock className="h-7 w-7 text-amber-600 dark:text-amber-400" />
+                </div>
+                <h3 className="text-base font-semibold text-foreground">
+                  संपर्क विवरण देखने के लिए लॉगिन करें
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-[280px]">
+                  फ़ोन नंबर देखने और इस मजदूर से सीधे संपर्क करने के लिए साइन इन करें।
+                </p>
+                <Button
+                  onClick={onLoginRequired}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 mt-1"
+                >
+                  <Shield className="h-4 w-4" />
+                  लॉगिन / रजिस्टर
+                </Button>
+              </div>
+            </div>
+          )}
+        </motion.div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          CONTACT INFO (Authenticated + has phone)
+          ═══════════════════════════════════════════════════════════════════ */}
+      {isAuthenticated && hasPhone && (
+        <div className="max-w-3xl mx-auto px-4 mt-4">
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.18 }}>
+            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
+                    <Phone className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                      फ़ोन नंबर
+                    </div>
+                    <div className="text-lg font-bold text-emerald-800 dark:text-emerald-300">
+                      +91 {worker.user.phone}
+                    </div>
+                  </div>
+                </div>
+                <Badge
+                  variant="outline"
+                  className="bg-white dark:bg-card border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 gap-1 shrink-0"
+                >
+                  <Shield className="h-3 w-3" />
+                  सत्यापित
+                </Badge>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          DETAILS SECTION — Bio, Skills, Experience, Address
+          ═══════════════════════════════════════════════════════════════════ */}
+      <div className="max-w-3xl mx-auto px-4 mt-4 pb-8 space-y-4">
+        {/* Bio Section */}
+        {worker.bio && isAuthenticated && (
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.2 }}>
+            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2.5">
+                <User className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                परिचय
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {worker.bio}
+              </p>
             </div>
           </motion.div>
         )}
 
-        {/* Profile Details */}
-        <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.2 }}>
-          <Card>
-            <CardContent className="p-4 space-y-5">
-              {/* Bio */}
-              {worker.bio && (
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2">
-                    <User className="h-4 w-4 text-emerald-600" />
-                    परिचय
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed bg-gray-50 dark:bg-muted/50 rounded-lg p-3">
-                    {worker.bio}
-                  </p>
-                </div>
-              )}
+        {/* Experience Section */}
+        {worker.experience && isAuthenticated && (
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.22 }}>
+            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2.5">
+                <Star className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                अनुभव
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {worker.experience}
+              </p>
+            </div>
+          </motion.div>
+        )}
 
-              {worker.bio && (
-                <Separator />
-              )}
-
-              {/* Experience */}
-              {worker.experience && (
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2">
-                    <Star className="h-4 w-4 text-emerald-600" />
-                    अनुभव
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {worker.experience}
-                  </p>
-                </div>
-              )}
-
-              {worker.experience && (
-                <Separator />
-              )}
-
-              {/* Skills */}
-              {worker.skills.length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                    <Star className="h-4 w-4 text-emerald-600" />
-                    कौशल
-                  </h3>
-                  <div className="space-y-3">
-                    {Object.entries(skillsGrouped).map(([category, skills]) => (
-                      <div key={category}>
-                        <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">
-                          {categoryLabels[category] || category}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {skills.map((ws) => (
-                            <Badge
-                              key={ws.skill.id}
-                              className="bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-700 text-xs"
-                              variant="outline"
-                            >
-                              {ws.skill.nameHindi}
-                              <span className="text-emerald-400 ml-0.5">
-                                ({ws.skill.nameEnglish})
-                              </span>
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+        {/* Skills Section */}
+        {worker.skills.length > 0 && isAuthenticated && (
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.24 }}>
+            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
+                <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                कौशल
+              </h3>
+              <div className="space-y-3">
+                {Object.entries(skillsGrouped).map(([category, skills]) => (
+                  <div key={category}>
+                    <div className="text-[11px] font-medium text-emerald-600/70 dark:text-emerald-400/70 uppercase tracking-wider mb-1.5">
+                      {categoryLabels[category] || category}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {skills.map((ws) => (
+                        <Badge
+                          key={ws.skill.id}
+                          className="bg-emerald-100/80 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-700/50 text-xs"
+                          variant="outline"
+                        >
+                          {ws.skill.nameHindi}
+                          <span className="text-emerald-400 dark:text-emerald-500 ml-0.5">
+                            ({ws.skill.nameEnglish})
+                          </span>
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-
-              {worker.skills.length > 0 && (
-                <Separator />
-              )}
-
-              {/* Full Address */}
-              <div>
-                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2">
-                  <MapPin className="h-4 w-4 text-emerald-600" />
-                  पता
-                </h3>
-                <div className="bg-gray-50 dark:bg-muted/50 rounded-lg p-3">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {getFullAddress(worker)}
-                  </p>
-                </div>
+                ))}
               </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Full Address Section */}
+        {isAuthenticated && (
+          <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.26 }}>
+            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2.5">
+                <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                पूरा पता
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {getFullAddress(worker)}
+              </p>
+            </div>
+          </motion.div>
+        )}
       </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          AVATAR CLICK → FULL IMAGE DIALOG
+          ═══════════════════════════════════════════════════════════════════ */}
+      <Dialog open={imageDialogOpen} onOpenChange={setImageDialogOpen}>
+        <DialogContent className="sm:max-w-lg p-2 overflow-hidden bg-black/90 backdrop-blur-md border-white/10">
+          <DialogTitle className="sr-only">
+            {worker.user.firstName} {worker.user.lastName} — प्रोफ़ाइल फ़ोटो
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            प्रोफ़ाइल फ़ोटो बड़े आकार में
+          </DialogDescription>
+          {worker.user.profilePhoto && (
+            <img
+              src={worker.user.profilePhoto}
+              alt={`${worker.user.firstName} ${worker.user.lastName}`}
+              className="w-full h-auto max-h-[80vh] object-contain rounded-xl"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

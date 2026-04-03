@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String?
+  firstName   String
+  lastName    String
+  gender      String   @default("male")
+  age         Int?
+  phone       String   @unique
+  role        String   @default("worker") // worker, farmer, admin
+  profilePhoto String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  worker Worker?
+  farmer Farmer?
+
+  sentWorkRequests     WorkRequest[] @relation("SentRequests")
+  receivedWorkRequests WorkRequest[] @relation("ReceivedRequests")
+}
+
+model Worker {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  hourlyRate  Int      @default(0)
+  dailyRate   Int      @default(0)
+  bio         String?
+  experience  String?
+  state       String
+  district    String
+  block       String?
+  village     String?
+  wardNo      String?
+  pincode     String?
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills  WorkerSkill[]
+}
+
+model Farmer {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  farmName    String?
+  farmType    String?
+  state       String
+  district    String
+  block       String?
+  village     String?
+  wardNo      String?
+  pincode     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Skill {
+  id          String @id @default(cuid())
+  nameHindi   String
+  nameEnglish String
+  category    String @default("general")
+  createdAt   DateTime @default(now())
+
+  workers WorkerSkill[]
+
+  @@unique([nameEnglish, nameHindi])
+}
+
+model WorkerSkill {
+  id       String @id @default(cuid())
+  workerId String
+  skillId  String
+  createdAt DateTime @default(now())
+
+  worker Worker @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  skill  Skill  @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([workerId, skillId])
+}
+
+model AdminEmail {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  addedBy   String   // email of the admin who added this
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model WorkRequest {
+  id          String   @id @default(cuid())
+  senderId    String   // userId of who sends the request
+  receiverId  String   // userId of who receives (farmer or worker)
+  farmerId    String?  // optional - specific farmer profile ID
+  workerId    String?  // optional - specific worker profile ID
+  title       String
+  description String?
+  workType    String   @default("general") // farming, construction, labor, etc.
+  proposedWage String?
+  location    String?
+  status      String   @default("pending") // pending, accepted, rejected, completed
+  senderName  String?
+  senderPhone String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sender   User @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+}

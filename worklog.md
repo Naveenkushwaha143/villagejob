@@ -1,0 +1,160 @@
+---
+Task ID: 1
+Agent: Main Agent
+Task: Fix Hydration Error in Village Job Portal
+
+Work Log:
+- Read all key files: page.tsx, HomeView.tsx, LoginView.tsx, auth-store.ts, layout.tsx, use-mobile.ts
+- Identified 3 root causes of hydration mismatch:
+  1. `page.tsx` line 25: `useState(() => { setMounted(true) })` — using useState initializer as side effect causes immediate re-render mismatch
+  2. `auth-store.ts` lines 58-60: Zustand store reads `localStorage` in initializer with `typeof window !== 'undefined'` — server returns null/false, client returns actual user data
+  3. `page.tsx` line 346: `new Date().getFullYear()` in footer — can differ across server/client timezones
+
+Fixes Applied:
+1. **page.tsx ThemeToggle**: Changed `useState(() => { setMounted(true) })` to `useEffect(() => { requestAnimationFrame(() => setMounted(true)) }, [])` — proper client-only mount detection via rAF (also satisfies react-hooks/set-state-in-effect lint rule)
+2. **auth-store.ts**: Rewrote Zustand store to always initialize with `null/false` on both server AND client. Added `hydrate()` method that loads from localStorage. Called `hydrate()` in MainApp via `useEffect(() => { hydrate() }, [hydrate])`
+3. **page.tsx footer**: Replaced `new Date().getFullYear()` with hardcoded `2025` to avoid timezone-based mismatch
+
+Verification:
+- ESLint passes cleanly (0 errors, 0 warnings)
+- Dev server shows no hydration errors in logs
+- All API routes working normally
+
+Stage Summary:
+- Fixed all 3 hydration mismatch causes
+- Files modified: `src/app/page.tsx`, `src/store/auth-store.ts`
+- No new dependencies added
+- Auth state now properly hydrates from localStorage on client mount without SSR mismatch
+
+---
+Task ID: 2
+Agent: Backend Agent
+Task: Add WorkRequest schema, farmer list API, work request API
+
+Work Log:
+- Added WorkRequest model to Prisma schema with fields: id, senderId, receiverId, farmerId, workerId, title, description, workType, proposedWage, location, status, senderName, senderPhone, timestamps
+- Added sentWorkRequests and receivedWorkRequest relations to User model
+- Ran `bun run db:push` successfully — database synced and Prisma Client regenerated
+- Created `/api/farmers/route.ts` (GET) — farmer listing with pagination, filters (state, district, block, village, wardNo, farmType, search), phone hidden in listing, follows workers API pattern
+- Created `/api/work-requests/route.ts` (POST, GET) — POST creates work request by looking up receiver from farmerId/workerId; GET lists work requests by userId with type filter (sent/received/all), includes sender/receiver user info, ordered by createdAt desc
+- ESLint passes cleanly (0 errors, 0 warnings)
+- Dev server running normally with no errors
+
+Stage Summary:
+- WorkRequest model supports pending/accepted/rejected/completed statuses
+- Farmer search API mirrors workers API pattern with all location filters and pagination
+- Work request API allows sending requests with title, description, wage, location, and auto-resolves receiver from farmer/worker profile
+
+---
+Task ID: 3
+Agent: Frontend Agent
+Task: Create FarmerProfileView with work request dialog
+
+Work Log:
+- Created `src/components/portal/FarmerProfileView.tsx` with full farmer profile display
+- Farmer profile fetches data from `/api/farmers/{farmerId}` with loading skeleton and error states
+- Profile displays: avatar with initials fallback, name, phone, email, age, gender badges
+- Farm details section shows: farmName, farmType (with Hindi labels), state, district, block, village, wardNo, pincode
+- Contact info card shows phone/email (blurred if not authenticated)
+- Member since date displayed with Hindi locale formatting
+- Full address section with MapPin icon
+- Work request dialog ("काम की मांग भेजें") opens via Dialog component
+- Dialog form includes: title (required), description, workType select (Hindi options: खेती/निर्माण/मजदूरी/रोज़ की ज़रूरत/चालक/अन्य), proposedWage, location
+- Auth check: if not authenticated, clicking send triggers `onLoginRequired()` callback
+- On submit: POSTs to `/api/work-requests` with senderId, farmerId, title, description, workType, proposedWage, location, senderName, senderPhone from auth store
+- Success toast: "काम की मांग सफलतापूर्वक भेजी गई!" via sonner
+- Responsive design with `useIsMobile` hook, mobile-first centered layout (max-w-2xl)
+- Emerald/green theme consistent with rest of app using framer-motion animations
+- ESLint passes cleanly, dev server running without errors
+- WorkRequest model and `/api/work-requests` API already existed from Task ID: 2
+
+Stage Summary:
+- FarmerProfileView shows complete farmer profile with all details in Hindi
+- Work request dialog allows authenticated users to send requests with title, description, work type, wage, location
+- Dialog uses shadcn/ui Dialog, Select, Input, Textarea, Label components
+- Requires login to send work requests, shows toast on success/error
+- Matches emerald theme and animation patterns from WorkerProfileView
+
+---
+## Task ID: 4 - Frontend Integration Agent
+### Work Task
+Add farmer search tab to HomeView and wire FarmerProfileView in page.tsx.
+
+### Work Summary
+- Added `FarmerUser` and `FarmerListItem` type interfaces to HomeView.tsx
+- Updated `HomeViewProps` to include optional `onViewFarmerProfile` callback
+- Added `searchType` state (worker/farmer toggle), `farmers` list state, and `farmerPagination` state
+- Created `fetchFarmers` function mirroring `fetchWorkers` but hitting `/api/farmers` endpoint
+- Updated `handleSearch` to conditionally call `fetchFarmers` or `fetchWorkers` based on `searchType`
+- Added `formatFarmerLocation` helper function
+- Created `FarmerInlineCard` component with glassmorphism style matching worker inline cards
+- Added tab toggle UI (मजदूर खोजें / किसान खोजें) between search bar and filter bar in hero section
+- Updated inline results section to conditionally render worker cards or farmer cards based on `searchType`
+- Updated result count display and "see all" link to show farmer-specific text when in farmer mode
+- In page.tsx: imported `FarmerProfileView`, added `farmer-profile` to `ViewType` union
+- Added `selectedFarmerId` state, `handleViewFarmerProfile` callback, and `farmer-profile` case in switch
+- Updated `handleBack` to clear both `selectedWorkerId` and `selectedFarmerId`
+- ESLint passes cleanly (0 errors, 0 warnings)
+- Dev server running normally with no errors
+
+### Stage Summary
+- Users can now toggle between मजदूर and किसान search via a tab toggle in the hero section
+- Farmer cards show in inline results below filters with name, location, farm type/name badges
+- Clicking "देखें" on farmer card opens FarmerProfileView with work request dialog
+- FarmerProfileView is fully wired into the page routing system
+---
+Task ID: 1
+Agent: main
+Task: Fix toggle tabs (मजदूर/किसान) to be clickable and show results
+
+Work Log:
+- Analyzed the uploaded screenshot showing the two toggle buttons
+- Read HomeView.tsx (1942 lines) and identified the core issue
+- Fixed toggle buttons onClick handlers to set searchType AND trigger search
+- Added useEffect to auto-fetch data when searchType changes (workers or farmers)
+- Added farmer pagination useEffect
+- Fixed Quick Action buttons to set searchType properly
+- Updated bottom workers-section count display to show workers or farmers
+- Added FarmerCard component with amber theme for farmer display
+- Updated cards grid to conditionally render WorkerCard or FarmerCard based on searchType
+- Updated pagination to use correct pagination state based on searchType
+- Updated getPageNumbers to use activePagination based on searchType
+- Added Calendar import for FarmerCard component
+- Clean lint with 0 errors, 0 warnings
+
+Stage Summary:
+- Toggle tabs (मजदूर खोजें / किसान खोजें) now auto-fetch results on click
+- Worker tab shows worker cards, Farmer tab shows farmer cards
+- Both hero inline results and bottom section respond to searchType
+- Farmers API returns 1 farmer in database (Rajendra Yadav)
+- FarmerCard shows farmer name, location, farm type, farm name, and profile button
+- Clicking "देखें" on farmer card navigates to FarmerProfileView with work request option
+
+---
+Task ID: 6
+Agent: Main Agent
+Task: Hide farmer profile full details when not logged in
+
+Work Log:
+- Read FarmerProfileView.tsx (834 lines) to understand current display behavior
+- Identified that currently all details (phone masked, but email, farm details, address, etc.) are shown to everyone
+- Added Lock and ShieldCheck icon imports from lucide-react
+- Modified Profile Header Card:
+  - Location: Shows only State + District when not logged in (full address when logged in)
+  - Badges: Only "किसान" badge visible without login; Gender, Age, Farm Type badges require login
+  - Member Since: Hidden without login
+- Added amber-themed "Login Required" card when not authenticated:
+  - Lock icon with ShieldCheck badge
+  - Hindi message: "पूरी जानकारी देखने के लिए लॉगिन करें"
+  - Description of what login unlocks (phone, email, farm details, full address, work request)
+  - Green "लॉगिन करें" button that triggers onLoginRequired()
+- Wrapped all detail sections (Farm Details, Contact Info, Work Request, Member Since) in `{isAuthenticated && (<>...</>)}`
+- ESLint passes cleanly (0 errors, 0 warnings)
+- Dev server running without errors
+
+Stage Summary:
+- Without login: Farmer profile shows only Name, Avatar, "किसान" badge, and basic location (State, District)
+- Without login: Prominent amber "Login Required" card with Lock icon replaces all sensitive sections
+- With login: All details shown as before (farm details, contact info, full address, work request dialog)
+- File modified: `src/components/portal/FarmerProfileView.tsx`
+

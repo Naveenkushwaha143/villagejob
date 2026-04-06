@@ -332,3 +332,23 @@ Stage Summary:
 - The loading page shows spinner while API warms up and exchanges the code
 - User needs to update Google Cloud Console: Authorized redirect URI = https://their-domain.com/google-callback
 - Lint passes clean
+---
+Task ID: 5
+Agent: Main Agent
+Task: Update with new Google Client ID and fixed redirect URI
+
+Work Log:
+- Updated .env: Client ID = 997280599952-9tgrlotonbuu0frat7tlkniqq1mgqrg7.apps.googleusercontent.com
+- Set GOOGLE_REDIRECT_URI=https://aapnavillage.space.z.ai/google-callback (hardcoded to avoid header mismatch)
+- Verified all 4 Google OAuth files are intact:
+  - /api/auth/google/authorize/route.ts (redirects to Google consent)
+  - /api/auth/google/exchange/route.ts (POST - exchanges code for tokens with 3x retry)
+  - /api/auth/google/session/route.ts (GET - one-time session token retrieval)
+  - /google-callback/page.tsx (PAGE - shows loading spinner, calls exchange API)
+- LoginView.tsx has Google Sign-In button + Setup Guide
+- page.tsx has google_auth/google_error URL param handler
+- Lint clean, dev server restarted with new env
+
+Stage Summary:
+- Google OAuth flow: Button → authorize → Google consent → /google-callback (PAGE) → /api/auth/google/exchange (POST) → /?google_auth=TOKEN → auto-login
+- User must add this URL in Google Cloud Console → Authorized redirect URIs: https://aapnavillage.space.z.ai/google-callback

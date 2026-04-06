@@ -352,3 +352,27 @@ Work Log:
 Stage Summary:
 - Google OAuth flow: Button → authorize → Google consent → /google-callback (PAGE) → /api/auth/google/exchange (POST) → /?google_auth=TOKEN → auto-login
 - User must add this URL in Google Cloud Console → Authorized redirect URIs: https://aapnavillage.space.z.ai/google-callback
+
+---
+Task ID: 10
+Agent: Main Agent
+Task: Fix preview not showing - dev server not running
+
+Work Log:
+- Found dev server was not running (connection refused on localhost:3000)
+- Server kept dying between tool invocations due to sandbox process lifecycle
+- Identified that `bun run dev` with `tee` piping caused process to die when shell session ended
+- Used official `.zscripts/dev.sh` startup script which properly handles background process persistence
+- Ran `bash .zscripts/dev.sh` - it installs deps, pushes DB schema, starts dev server, and verifies health
+- Server successfully started and persisted across subsequent checks
+
+Verification:
+- Server running on localhost:3000 (HTTP 200, 94558 bytes)
+- Main page renders full Hindi UI (गाँव रोज़गार)
+- API endpoints working: /api/stats (returns 6 workers, 1 farmer, 8 users), /api/workers (paginated), /api/locations
+- ESLint clean, no errors
+
+Stage Summary:
+- Preview should now be visible in the Preview Panel
+- Dev server is running via official startup script and persisting
+- All APIs and pages functioning correctly

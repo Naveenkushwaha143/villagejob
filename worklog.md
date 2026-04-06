@@ -312,3 +312,23 @@ Stage Summary:
 - "PreconditionFailed" = sandbox cold start issue when callback route isn't compiled yet
 - Fix: fetchWithRetry with 3 retries + exponential delay handles cold start gracefully
 - User still needs to configure Google Cloud Console redirect URI (Setup Guide shown in login page)
+---
+Task ID: 4
+Agent: Main Agent
+Task: Fix PreconditionFailed - Google callback cold start issue
+
+Work Log:
+- Root cause: Google redirects to API route `/api/auth/google/callback` which hits cold start in sandbox → gateway returns "PreconditionFailed: function is pending state"
+- Solution: Changed architecture — Google now redirects to PAGE route `/google-callback` instead of API route
+  - PAGE routes stay warm and render immediately (even during cold start they show loading spinner)
+  - Created `/google-callback/page.tsx` — client component that shows loading spinner, then calls API `/api/auth/google/exchange` to exchange code for tokens
+  - Created `/api/auth/google/exchange/route.ts` — POST endpoint with 3x retry + exponential backoff for Google token exchange
+  - Updated `/api/auth/google/authorize/route.ts` — redirect_uri changed from `/api/auth/google/callback` to `/google-callback`
+  - Removed old `/api/auth/google/callback/route.ts` API route
+- Google Cloud Console redirect URI is now: `https://domain.com/google-callback`
+
+Stage Summary:
+- Flow: Button → /api/auth/google/authorize → Google consent → /google-callback (PAGE, shows spinner) → /api/auth/google/exchange (POST, with retry) → /?google_auth=TOKEN → auto-login
+- The loading page shows spinner while API warms up and exchanges the code
+- User needs to update Google Cloud Console: Authorized redirect URI = https://their-domain.com/google-callback
+- Lint passes clean

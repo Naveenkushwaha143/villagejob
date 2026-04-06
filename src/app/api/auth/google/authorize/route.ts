@@ -25,10 +25,10 @@ export async function GET(request: NextRequest) {
       let host = forwardedHost
       if (forwardedProto === 'https' && host.endsWith(':443')) host = host.replace(':443', '')
       if (forwardedProto === 'http' && host.endsWith(':80')) host = host.replace(':80', '')
-      redirectUri = `${forwardedProto}://${host}/api/auth/google/callback`
+      redirectUri = `${forwardedProto}://${host}/google-callback`
     } else {
       const url = new URL(request.url)
-      redirectUri = `${url.origin}/api/auth/google/callback`
+      redirectUri = `${url.origin}/google-callback`
     }
 
     // Debug mode: return JSON info instead of redirecting

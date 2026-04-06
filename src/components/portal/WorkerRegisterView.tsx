@@ -38,7 +38,6 @@ import {
   PartyPopper,
   LayoutDashboard,
   AlertCircle,
-  LogIn,
 } from 'lucide-react'
 import {
   Dialog,

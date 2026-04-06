@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { Loader2 } from 'lucide-react'
 
-export default function GoogleCallbackPage() {
+function GoogleCallbackContent() {
   const searchParams = useSearchParams()
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
   const [message, setMessage] = useState('Google से लॉगिन हो रहा है...')
@@ -80,37 +81,49 @@ export default function GoogleCallbackPage() {
   }, [searchParams])
 
   return (
-    <html lang="hi">
-      <body className="bg-white dark:bg-gray-950 min-h-screen flex items-center justify-center">
-        <div className="text-center p-8">
-          {status === 'loading' && (
-            <>
-              <div className="w-16 h-16 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto mb-6" />
-              <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Google से लॉगिन हो रहा है...</h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">कृपया प्रतीक्षा करें</p>
-            </>
-          )}
-          {status === 'success' && (
-            <>
-              <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/40 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-              </div>
-              <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">लॉगिन सफल! 🎉</h1>
-              <p className="text-sm text-gray-500">डैशबोर्ड पर redirect हो रहे हैं...</p>
-            </>
-          )}
-          {status === 'error' && (
-            <>
-              <div className="w-16 h-16 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </div>
-              <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">त्रुटि</h1>
-              <p className="text-sm text-red-500 max-w-sm">{message}</p>
-              <p className="text-xs text-gray-400 mt-4">ऑटो redirect हो रहा है...</p>
-            </>
-          )}
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="text-center p-8">
+        {status === 'loading' && (
+          <>
+            <Loader2 className="w-16 h-16 text-emerald-600 animate-spin mx-auto mb-6" />
+            <h1 className="text-xl font-bold text-foreground mb-2">Google से लॉगिन हो रहा है...</h1>
+            <p className="text-sm text-muted-foreground">कृपया प्रतीक्षा करें</p>
+          </>
+        )}
+        {status === 'success' && (
+          <>
+            <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/40 rounded-full flex items-center justify-center mx-auto mb-6">
+              <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+            </div>
+            <h1 className="text-xl font-bold text-foreground mb-2">लॉगिन सफल!</h1>
+            <p className="text-sm text-muted-foreground">डैशबोर्ड पर redirect हो रहे हैं...</p>
+          </>
+        )}
+        {status === 'error' && (
+          <>
+            <div className="w-16 h-16 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center mx-auto mb-6">
+              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            </div>
+            <h1 className="text-xl font-bold text-foreground mb-2">त्रुटि</h1>
+            <p className="text-sm text-red-500 max-w-sm">{message}</p>
+            <p className="text-xs text-muted-foreground mt-4">ऑटो redirect हो रहा है...</p>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default function GoogleCallbackPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <Loader2 className="w-12 h-12 text-emerald-600 animate-spin" />
         </div>
-      </body>
-    </html>
+      }
+    >
+      <GoogleCallbackContent />
+    </Suspense>
   )
 }

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, LogOut, LayoutDashboard, UserCircle, Home, Landmark, Wrench, Sun, Moon } from 'lucide-react'
+import { Menu, LogOut, LayoutDashboard, UserCircle, Home, Landmark, Wrench, Sun, Moon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet'
 import { useAuthStore } from '@/store/auth-store'

@@ -56,17 +56,48 @@ export default function MainApp() {
   const [selectedWorkerId, setSelectedWorkerId] = useState<string | null>(null)
   const [selectedFarmerId, setSelectedFarmerId] = useState<string | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [googleError, setGoogleError] = useState('')
   const { user, isAuthenticated, logout } = useAuthStore()
-
-  // Hydrate auth store from localStorage on client mount (avoids hydration mismatch)
-  const hydrate = useAuthStore((s) => s.hydrate)
-  useEffect(() => { hydrate() }, [hydrate])
+  const login = useAuthStore((s) => s.login)
 
   const navigate = useCallback((v: ViewType) => {
     setView(v)
     setMobileMenuOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
+
+  // Hydrate auth store from localStorage on client mount
+  const hydrate = useAuthStore((s) => s.hydrate)
+  useEffect(() => { hydrate() }, [hydrate])
+
+  // Handle Google OAuth redirect callback
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const authToken = params.get('google_auth')
+    const googleErr = params.get('google_error')
+
+    // Clean URL params immediately
+    if (authToken || googleErr) {
+      window.history.replaceState({}, '', '/')
+    }
+
+    if (authToken) {
+      fetch(`/api/auth/google/session?token=${authToken}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            login(data.data.user, data.data.profile)
+            navigate('dashboard')
+          }
+        })
+        .catch(() => { /* session expired */ })
+    } else if (googleErr) {
+      requestAnimationFrame(() => {
+        setGoogleError(googleErr)
+        navigate('login')
+      })
+    }
+  }, [login, navigate])
 
   const handleViewProfile = useCallback((workerId: string) => {
     setSelectedWorkerId(workerId)
@@ -137,7 +168,7 @@ export default function MainApp() {
       case 'home':
         return <HomeView onViewProfile={handleViewProfile} onLoginRequired={handleLoginRequired} onViewFarmerProfile={handleViewFarmerProfile} />
       case 'login':
-        return <LoginView onSwitchToRegister={() => navigate('register-select')} onLoginSuccess={() => navigate('dashboard')} />
+        return <LoginView onSwitchToRegister={() => navigate('register-select')} onLoginSuccess={() => navigate('dashboard')} initialError={googleError} />
       case 'register-select':
         return <RegisterSelectView onSelectRole={handleSelectRegisterRole} onBack={() => navigate('login')} />
       case 'worker-register':
@@ -155,7 +186,7 @@ export default function MainApp() {
           <FarmerProfileView farmerId={selectedFarmerId} onBack={handleBack} onLoginRequired={handleLoginRequired} />
         ) : null
       case 'dashboard':
-        return isAuthenticated ? <DashboardView onViewProfile={handleViewProfile} /> : <LoginView onSwitchToRegister={handleSwitchToRegister} />
+        return isAuthenticated ? <DashboardView onViewProfile={handleViewProfile} /> : <LoginView onSwitchToRegister={handleSwitchToRegister} onLoginSuccess={() => navigate('dashboard')} />
       default:
         return <HomeView onViewProfile={handleViewProfile} onLoginRequired={handleLoginRequired} onViewFarmerProfile={handleViewFarmerProfile} />
     }

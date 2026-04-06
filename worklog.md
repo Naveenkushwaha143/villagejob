@@ -292,3 +292,23 @@ Redesign FarmerProfileView with glassmorphism profile page matching the WorkerPr
 - ESLint passes cleanly (0 errors, 0 warnings)
 - Dev server compiles successfully (✓ Compiled in ~150ms)
 
+---
+Task ID: 3
+Agent: Main Agent
+Task: Fix "PreconditionFailed: function is pending state" Google OAuth error
+
+Work Log:
+- Identified error: sandbox gateway returns "function is pending state" when Google redirects back to /api/auth/google/callback during cold start
+- All Google OAuth files were lost (reset), recreated all from scratch:
+  - /api/auth/google/authorize/route.ts - builds OAuth URL with debug mode
+  - /api/auth/google/callback/route.ts - full OAuth code exchange with retry logic (fetchWithRetry)
+  - /api/auth/google/session/route.ts - one-time session token retrieval
+- Rewrote LoginView.tsx - proper Google Sign-In redirect button + Setup Guide
+- Added Google OAuth redirect handler (google_auth/google_error URL params) to page.tsx
+- Added fetchWithRetry() helper in callback route: retries 3x with exponential backoff (2s, 4s, 6s) for cold start recovery
+- .env updated with new Client ID and Secret
+
+Stage Summary:
+- "PreconditionFailed" = sandbox cold start issue when callback route isn't compiled yet
+- Fix: fetchWithRetry with 3 retries + exponential delay handles cold start gracefully
+- User still needs to configure Google Cloud Console redirect URI (Setup Guide shown in login page)

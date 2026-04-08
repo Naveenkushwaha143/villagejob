@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Build response based on role
-    let profileData = null
+    let profileData: Record<string, unknown> | null = null
 
     if (user.role === 'worker') {
       profileData = await db.worker.findUnique({

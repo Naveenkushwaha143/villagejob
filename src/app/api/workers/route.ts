@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
         andConditions.push({
           OR: [{ hourlyRate: { gte: minRate } }, { dailyRate: { gte: minRate } }],
         })
-      } else {
+      } else if (maxRate !== null) {
         andConditions.push({
           OR: [{ hourlyRate: { lte: maxRate } }, { dailyRate: { lte: maxRate } }],
         })

@@ -395,3 +395,66 @@ Stage Summary:
 - All API routes working: `/`, `/api/workers`, `/api/skills`, `/api/stats`, `/api/locations`
 - Dev server running on port 3000
 - Updated `db:generate`, `db:push`, `db:migrate`, `db:reset` scripts in package.json to work around `.config` file conflict
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Fix site not showing - get dev server running
+
+Work Log:
+- Found server was not running (no processes on port 3000)
+- Verified all project files exist (page.tsx, portal components, API routes, store)
+- Verified Prisma client was already generated
+- Used `.zscripts/dev.sh` startup script to properly start the server
+- Script runs: bun install → prisma db push → next dev → health check
+- All routes verified working: GET / 200, GET /api/stats 200, GET /api/workers 200
+
+Stage Summary:
+- Dev server running on port 3000 (PID 2663)
+- Database has: 6 workers, 1 farmer, 8 users, 132 skills, 5 states
+- All API endpoints responding correctly
+- Site is live in the Preview Panel
+
+---
+Task ID: 3
+Agent: Main Agent + 6 Sub-agents
+Task: Fix deployment error - TypeScript compilation errors causing build failure
+
+Work Log:
+- Analyzed deployment error screenshot: `{"Code":"PreconditionFailed","Message":"function is pending state, please try later"}`
+- Ran `npx tsc --noEmit` and found 24+ TypeScript errors across 8 files
+- Fixed all errors in parallel using 6 sub-agents:
+  1. Auth routes (5 files, 8 fixes): Added `Record<string, unknown> | null` type to profileData/profile variables
+  2. workers/route.ts: Added null guard `else if (maxRate !== null)` for rate filter
+  3. page.tsx: Fixed callback type mismatch - wrapped handleSwitchToRegister
+  4. FarmerProfileView.tsx: Added `as const` to ease property
+  5. HomeView.tsx: Added `as const` to 7 ease properties
+  6. RegisterSelectView.tsx + WorkerProfileView.tsx: Added `as const` to ease properties
+- Verified: 0 TypeScript errors in src/, lint passes, server returns 200
+
+Stage Summary:
+- All TypeScript compilation errors resolved
+- Build should now succeed for deployment
+- Dev server running and healthy on port 3000
+- Files modified: login/route.ts, session/route.ts, google/callback/route.ts, google/exchange/route.ts, google/route.ts, workers/route.ts, page.tsx, FarmerProfileView.tsx, HomeView.tsx, RegisterSelectView.tsx, WorkerProfileView.tsx
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Debug persistent deployment failure
+
+Work Log:
+- User reported deployment still failing after TS fixes
+- Ran full production build: `next build` passes with 0 errors
+- Ran complete build script (.zscripts/build.sh): passes end-to-end, produces 59MB tar.gz
+- Verified build package contents: standalone, static files, public, db, Caddyfile, start.sh all present
+- Restricted tsconfig.json to only include src/ (excluded examples/ and skills/ dirs)
+- Clean build cache (.next) and rebuilt: passes cleanly
+- All 25 routes compile: 2 static pages, 23 dynamic API routes
+
+Stage Summary:
+- Build is 100% clean - no errors, no warnings
+- Package is valid and complete (59MB)
+- Dev server running on port 3000 (HTTP 200)
+- The "PreconditionFailed: function is pending state" error is a platform infrastructure issue, not a code issue
+- User should retry deployment from the platform UI

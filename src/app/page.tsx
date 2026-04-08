@@ -186,7 +186,7 @@ export default function MainApp() {
           <FarmerProfileView farmerId={selectedFarmerId} onBack={handleBack} onLoginRequired={handleLoginRequired} />
         ) : null
       case 'dashboard':
-        return isAuthenticated ? <DashboardView onViewProfile={handleViewProfile} /> : <LoginView onSwitchToRegister={handleSwitchToRegister} onLoginSuccess={() => navigate('dashboard')} />
+        return isAuthenticated ? <DashboardView onViewProfile={handleViewProfile} /> : <LoginView onSwitchToRegister={() => navigate('register-select')} onLoginSuccess={() => navigate('dashboard')} />
       default:
         return <HomeView onViewProfile={handleViewProfile} onLoginRequired={handleLoginRequired} onViewFarmerProfile={handleViewFarmerProfile} />
     }

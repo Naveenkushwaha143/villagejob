@@ -80,7 +80,7 @@ async function processGoogleUser(userInfo: Record<string, unknown>, role: string
     }
     if (!existingUser.isActive) return { success: false as const, message: 'Account deactivated.' }
 
-    let profileData = null
+    let profileData: Record<string, unknown> | null = null
     if (existingUser.role === 'worker') {
       profileData = await db.worker.findUnique({ where: { userId: existingUser.id }, include: { skills: { include: { skill: { select: { id: true, nameHindi: true, nameEnglish: true, category: true } } } } } })
     } else if (existingUser.role === 'farmer') {
@@ -112,7 +112,7 @@ async function processGoogleUser(userInfo: Record<string, unknown>, role: string
 
   const newUser = await db.user.create({ data: { email: googleEmail.toLowerCase().trim(), password: null, firstName, lastName, gender: 'male', phone: uniquePhone, role, profilePhoto: googlePicture || null, isActive: true } })
 
-  let profileData = null
+  let profileData: Record<string, unknown> | null = null
   if (role === 'worker') {
     const worker = await db.worker.create({ data: { userId: newUser.id, hourlyRate: 0, dailyRate: 0, bio: null, experience: null, state: '', district: '', block: null, village: null, wardNo: null, pincode: null, isAvailable: true } })
     profileData = await db.worker.findUnique({ where: { id: worker.id }, include: { skills: { include: { skill: { select: { id: true, nameHindi: true, nameEnglish: true, category: true } } } } } })

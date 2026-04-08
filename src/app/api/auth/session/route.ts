@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch role-specific profile
-    let profile = null
+    let profile: Record<string, unknown> | null = null
 
     if (user.role === 'worker') {
       profile = await db.worker.findUnique({

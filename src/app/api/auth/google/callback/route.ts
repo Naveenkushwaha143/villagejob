@@ -129,7 +129,7 @@ async function processGoogleUser(userInfo: Record<string, unknown>, role: string
       return { success: false as const, message: 'Account deactivated. कृपया support से संपर्क करें।' }
     }
 
-    let profileData = null
+    let profileData: Record<string, unknown> | null = null
     if (existingUser.role === 'worker') {
       profileData = await db.worker.findUnique({
         where: { userId: existingUser.id },
@@ -187,7 +187,7 @@ async function processGoogleUser(userInfo: Record<string, unknown>, role: string
     },
   })
 
-  let profileData = null
+  let profileData: Record<string, unknown> | null = null
   if (role === 'worker') {
     const worker = await db.worker.create({
       data: { userId: newUser.id, hourlyRate: 0, dailyRate: 0, bio: null, experience: null, state: '', district: '', block: null, village: null, wardNo: null, pincode: null, isAvailable: true },

@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Build profile data
-      let profileData = null
+      let profileData: Record<string, unknown> | null = null
       if (existingUser.role === 'worker') {
         profileData = await db.worker.findUnique({
           where: { userId: existingUser.id },
@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
     })
 
     // Create role-specific profile for worker/farmer
-    let profileData = null
+    let profileData: Record<string, unknown> | null = null
 
     if (role === 'worker') {
       const worker = await db.worker.create({

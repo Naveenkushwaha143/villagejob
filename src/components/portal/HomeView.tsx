@@ -190,7 +190,7 @@ const cardVariants = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.05, duration: 0.3, ease: 'easeOut' },
+    transition: { delay: i * 0.05, duration: 0.3, ease: 'easeOut' as const },
   }),
 }
 
@@ -1071,7 +1071,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
+              transition={{ duration: 0.6, ease: 'easeOut' as const }}
               className="mb-4"
             >
               <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
@@ -1091,7 +1091,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.15, ease: 'easeOut' }}
+              transition={{ duration: 0.6, delay: 0.15, ease: 'easeOut' as const }}
               className="w-full max-w-2xl mx-auto mb-4"
             >
               <div className="relative gradient-border rounded-2xl">
@@ -1121,7 +1121,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.18, ease: 'easeOut' }}
+              transition={{ duration: 0.4, delay: 0.18, ease: 'easeOut' as const }}
               className="flex items-center gap-1 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-1 mb-4"
             >
               <button
@@ -1154,7 +1154,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' }}
+              transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' as const }}
               className="w-full max-w-4xl mx-auto mb-6"
             >
               <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4">
@@ -1441,7 +1441,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3, ease: 'easeOut' }}
+              transition={{ duration: 0.6, delay: 0.3, ease: 'easeOut' as const }}
               className="grid grid-cols-3 gap-3 sm:gap-5 w-full max-w-xl mx-auto mb-8"
             >
               {loadingStats ? (
@@ -1481,7 +1481,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.45, ease: 'easeOut' }}
+              transition={{ duration: 0.5, delay: 0.45, ease: 'easeOut' as const }}
               className="flex items-center justify-center gap-3 sm:gap-4 flex-wrap"
             >
               <Button

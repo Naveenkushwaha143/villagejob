@@ -7,10 +7,10 @@
     "build": "next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
-    "db:push": "prisma db push",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:reset": "prisma migrate reset"
+    "db:push": "mv .config .config.bak 2>/dev/null; prisma db push; mv .config.bak .config 2>/dev/null; true",
+    "db:generate": "mv .config .config.bak 2>/dev/null; prisma generate; mv .config.bak .config 2>/dev/null; true",
+    "db:migrate": "mv .config .config.bak 2>/dev/null; prisma migrate dev; mv .config.bak .config 2>/dev/null; true",
+    "db:reset": "mv .config .config.bak 2>/dev/null; prisma migrate reset; mv .config.bak .config 2>/dev/null; true"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

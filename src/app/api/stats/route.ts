@@ -1,7 +1,12 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { getCached, setCache } from '@/lib/api-cache'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const cacheKey = `stats:${request.url}`
+  const cached = getCached(cacheKey, 15000)
+  if (cached) return NextResponse.json(cached)
+
   try {
     const [workerCount, farmerCount, availableWorkers, skillCount, totalUsers] = await Promise.all([
       db.worker.count({
@@ -76,7 +81,7 @@ export async function GET() {
       .slice(0, 10)
       .map(([state, count]) => ({ state, count }))
 
-    return NextResponse.json({
+    const responseData = {
       success: true,
       data: {
         totalWorkers: workerCount,
@@ -91,7 +96,9 @@ export async function GET() {
         recentUsers,
         topStates,
       },
-    })
+    }
+    setCache(cacheKey, responseData, 15000)
+    return NextResponse.json(responseData)
   } catch (error: unknown) {
     console.error('Stats error:', error)
     const message = error instanceof Error ? error.message : 'Internal server error'

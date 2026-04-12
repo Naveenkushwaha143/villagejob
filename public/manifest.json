@@ -1,0 +1,30 @@
+{
+  "name": "गाँव रोज़गार - Village Job Portal",
+  "short_name": "गाँव रोज़गार",
+  "description": "Connect with skilled rural workers and farmers across India. Find trusted masons, carpenters, plumbers, electricians, farm workers, and more.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "hi",
+  "dir": "ltr",
+  "categories": ["business", "lifestyle", "social"],
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false
+}

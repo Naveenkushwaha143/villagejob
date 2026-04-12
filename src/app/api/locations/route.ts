@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { locationsData } from "@/lib/data/locations";
+import { getCached, setCache } from "@/lib/api-cache";
 
 export async function GET(request: NextRequest) {
+  const cacheKey = `locations:${request.url}`;
+  const cached = getCached(cacheKey, 300000);
+  if (cached) return NextResponse.json(cached);
+
   try {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get("type") || "states";
@@ -11,14 +16,13 @@ export async function GET(request: NextRequest) {
     // Return all states
     if (type === "states") {
       const states = locationsData.map((loc) => loc.name);
-      return NextResponse.json(
-        {
-          success: true,
-          data: states,
-          total: states.length,
-        },
-        { status: 200 }
-      );
+      const responseData = {
+        success: true,
+        data: states,
+        total: states.length,
+      };
+      setCache(cacheKey, responseData, 300000);
+      return NextResponse.json(responseData, { status: 200 });
     }
 
     // Return districts for a given state
@@ -49,15 +53,14 @@ export async function GET(request: NextRequest) {
       }
 
       const districts = stateData.districts.map((d) => d.name);
-      return NextResponse.json(
-        {
-          success: true,
-          state: stateData.name,
-          data: districts,
-          total: districts.length,
-        },
-        { status: 200 }
-      );
+      const responseData = {
+        success: true,
+        state: stateData.name,
+        data: districts,
+        total: districts.length,
+      };
+      setCache(cacheKey, responseData, 300000);
+      return NextResponse.json(responseData, { status: 200 });
     }
 
     // Return blocks for a given state and district
@@ -105,16 +108,15 @@ export async function GET(request: NextRequest) {
       // Always append "अन्य" (Other) option so users can type custom block
       const blockList = [...districtData.blocks, "अन्य (अपना ब्लॉक लिखें)"];
 
-      return NextResponse.json(
-        {
-          success: true,
-          state: stateData.name,
-          district: districtData.name,
-          data: blockList,
-          total: blockList.length,
-        },
-        { status: 200 }
-      );
+      const responseData = {
+        success: true,
+        state: stateData.name,
+        district: districtData.name,
+        data: blockList,
+        total: blockList.length,
+      };
+      setCache(cacheKey, responseData, 300000);
+      return NextResponse.json(responseData, { status: 200 });
     }
 
     // Invalid type

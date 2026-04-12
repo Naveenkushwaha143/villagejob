@@ -17,6 +17,7 @@ import WorkerProfileView from '@/components/portal/WorkerProfileView'
 import FarmerProfileView from '@/components/portal/FarmerProfileView'
 import DashboardView from '@/components/portal/DashboardView'
 import { Toaster } from 'sonner'
+import PWAInstallPrompt from '@/components/PWAInstallPrompt'
 
 type ViewType = 'home' | 'login' | 'register-select' | 'worker-register' | 'farmer-register' | 'admin-register' | 'profile' | 'farmer-profile' | 'dashboard'
 
@@ -406,6 +407,7 @@ export default function MainApp() {
       </footer>
 
       <Toaster position="top-center" richColors closeButton />
+      <PWAInstallPrompt />
     </div>
   )
 }

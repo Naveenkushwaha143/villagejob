@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getCached, setCache } from "@/lib/api-cache";
 
 export async function GET(request: NextRequest) {
+  const cacheKey = "skills:all";
+  const cached = getCached(cacheKey, 60000);
+  if (cached) return NextResponse.json(cached);
+
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
@@ -39,15 +44,14 @@ export async function GET(request: NextRequest) {
       {} as Record<string, typeof skills>
     );
 
-    return NextResponse.json(
-      {
-        success: true,
-        skills,
-        grouped,
-        total: skills.length,
-      },
-      { status: 200 }
-    );
+    const responseData = {
+      success: true,
+      skills,
+      grouped,
+      total: skills.length,
+    };
+    setCache(cacheKey, responseData, 60000);
+    return NextResponse.json(responseData, { status: 200 });
   } catch (error) {
     console.error("Error fetching skills:", error);
     return NextResponse.json(

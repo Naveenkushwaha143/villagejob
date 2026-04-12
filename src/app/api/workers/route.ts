@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { Prisma } from '@prisma/client'
+import { getCached, setCache } from '@/lib/api-cache'
 
 export async function GET(request: NextRequest) {
+  const cacheKey = `workers:${request.url}`
+  const cached = getCached(cacheKey, 10000)
+  if (cached) return NextResponse.json(cached)
+
   try {
     const { searchParams } = new URL(request.url)
 
@@ -169,7 +174,7 @@ export async function GET(request: NextRequest) {
       },
     }))
 
-    return NextResponse.json({
+    const responseData = {
       success: true,
       data: safeWorkers,
       pagination: {
@@ -178,7 +183,9 @@ export async function GET(request: NextRequest) {
         total,
         totalPages: Math.ceil(total / limit),
       },
-    })
+    }
+    setCache(cacheKey, responseData, 10000)
+    return NextResponse.json(responseData)
   } catch (error: unknown) {
     console.error('Workers list error:', error)
     const message = error instanceof Error ? error.message : 'Internal server error'

@@ -529,3 +529,34 @@ Stage Summary:
 - Performance headers configured for static assets
 - Build passes: 22 pages, all routes compile
 - Dev server verified: HTTP 200
+
+---
+Task ID: 7
+Agent: Main Agent
+Task: Fix farmer and worker profiles not showing on home page
+
+Work Log:
+- Investigated HomeView.tsx (2118 lines) to understand profile rendering flow
+- Found root cause: WorkerCard and FarmerCard use glassmorphism styling with `text-white` hardcoded
+- The bottom card grid section (`workers-section`) was a plain `<div>` on `bg-background` (white in light mode)
+- White text on white background = completely invisible cards
+- Fixed by converting `workers-section` from `<div>` to `<section>` with dark gradient background
+- Added section header with animated title showing "उपलब्ध मजदूर" / "उपलब्ध किसान" based on searchType
+- Updated all UI elements within the section for dark background compatibility:
+  - Filter buttons: `bg-white/15 border-white/20 text-white`
+  - Desktop filter panel: `bg-white/10 backdrop-blur-md border-white/20`
+  - Labels: `text-white/80`
+  - Selects: `bg-white/15 border-white/20 text-white [&>span]:text-white`
+  - Inputs: `bg-white/15 border-white/20 text-white placeholder:text-white/50`
+  - Filter badges: `bg-white/15 text-white/90 border border-white/20`
+  - Pagination buttons: `bg-white/15 border-white/20 text-white`
+  - Empty states: white text/icons on `bg-white/10`
+- Verified APIs return data: 6 workers, 1 farmer, all active
+- Lint passes with 0 errors
+
+Stage Summary:
+- Root cause: Glassmorphism cards (white text) rendered on white page background
+- Fix: Added dark gradient section wrapper for the profiles grid area
+- All UI elements within section updated for dark background
+- Profiles now visible immediately on page load (auto-fetches on mount)
+- File modified: src/components/portal/HomeView.tsx

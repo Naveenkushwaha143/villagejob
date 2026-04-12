@@ -1659,15 +1659,50 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <div id="workers-section" className="max-w-6xl mx-auto px-4 py-6">
+      {/* ═══════════ MAIN CONTENT AREA — Profiles Grid ═══════════ */}
+      <section id="workers-section" className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-green-800 to-teal-900 dark:from-emerald-950 dark:via-green-950 dark:to-teal-950 text-white py-10 sm:py-14">
+        {/* Decorative background elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-emerald-400/10 animate-float-1" />
+          <div className="absolute bottom-10 -left-16 w-56 h-56 rounded-full bg-teal-400/10 animate-float-2" />
+          <div className="absolute top-1/2 right-1/4 w-40 h-40 rounded-2xl bg-amber-400/5 rotate-45 animate-float-3" />
+        </div>
+
+        <div className="relative max-w-6xl mx-auto px-4">
+          {/* Section Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-8"
+          >
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-sm font-medium mb-4">
+              {searchType === 'worker' ? (
+                <><HardHat className="h-4 w-4 text-emerald-300" /><span>मजदूर प्रोफ़ाइल</span></>
+              ) : (
+                <><Sprout className="h-4 w-4 text-amber-300" /><span>किसान प्रोफ़ाइल</span></>
+              )}
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+              {searchType === 'worker' ? 'उपलब्ध मजदूर' : 'उपलब्ध किसान'}
+            </h2>
+            <p className="text-white/70 text-sm">
+              {loading ? 'लोड हो रहा है...' : searchType === 'worker' ? (
+                `${pagination.total} मजदूर मिले`
+              ) : (
+                `${farmerPagination.total} किसान मिले`
+              )}
+            </p>
+          </motion.div>
+
         {/* Filter Controls Bar */}
-        <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-2">
             {isMobile ? (
               <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" className="gap-2 rounded-lg">
+                  <Button variant="outline" className="gap-2 rounded-lg bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white">
                     <Filter className="h-4 w-4" />
                     फ़िल्टर
                     {activeFilterCount > 0 && (
@@ -1692,7 +1727,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             ) : (
               <Button
                 variant="outline"
-                className="gap-2 rounded-lg"
+                className="gap-2 rounded-lg bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white"
                 onClick={() => setSheetOpen(!sheetOpen)}
               >
                 <Filter className="h-4 w-4" />
@@ -1705,27 +1740,27 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
               </Button>
             )}
 
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm text-white/70">
               {loading ? (
-                <Skeleton className="h-5 w-40 inline-block" />
+                <Skeleton className="h-5 w-40 inline-block bg-white/20" />
               ) : searchType === 'worker' ? (
                 <>
-                  <span className="font-medium text-foreground">
+                  <span className="font-medium text-white">
                     {workers.length}
                   </span>{' '}
                   में से{' '}
-                  <span className="font-medium text-foreground">
+                  <span className="font-medium text-white">
                     {pagination.total}
                   </span>{' '}
                   मजदूर दिख रहे हैं
                 </>
               ) : (
                 <>
-                  <span className="font-medium text-foreground">
+                  <span className="font-medium text-white">
                     {farmers.length}
                   </span>{' '}
                   में से{' '}
-                  <span className="font-medium text-foreground">
+                  <span className="font-medium text-white">
                     {farmerPagination.total}
                   </span>{' '}
                   किसान दिख रहे हैं
@@ -1738,7 +1773,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             <Button
               variant="ghost"
               size="sm"
-              className="text-muted-foreground hover:text-destructive"
+              className="text-white/60 hover:text-red-300 hover:bg-white/10"
               onClick={clearFilters}
             >
               <X className="h-3.5 w-3.5 mr-1" />
@@ -1755,17 +1790,17 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <Card className="mb-4 dark:bg-card dark:border-border">
+            <Card className="mb-6 bg-white/10 backdrop-blur-md border border-white/20 text-white">
               <CardContent className="p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* State */}
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">राज्य चुनें</Label>
+                    <Label className="text-xs font-medium text-white/80">राज्य चुनें</Label>
                     <Select
                       value={filters.state || '__all'}
                       onValueChange={(v) => handleFilterChange('state', v)}
                     >
-                      <SelectTrigger className="w-full">
+                      <SelectTrigger className="w-full bg-white/15 border-white/20 text-white [&>span]:text-white [&>svg]:text-white/70">
                         <SelectValue placeholder="राज्य चुनें" />
                       </SelectTrigger>
                       <SelectContent>
@@ -1779,13 +1814,13 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
 
                   {/* District */}
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">ज़िला चुनें</Label>
+                    <Label className="text-xs font-medium text-white/80">ज़िला चुनें</Label>
                     <Select
                       value={filters.district || '__all'}
                       onValueChange={(v) => handleFilterChange('district', v)}
                       disabled={!filters.state || districts.length === 0}
                     >
-                      <SelectTrigger className="w-full">
+                      <SelectTrigger className="w-full bg-white/15 border-white/20 text-white [&>span]:text-white [&>svg]:text-white/70 disabled:opacity-50">
                         <SelectValue placeholder={filters.state ? 'ज़िला चुनें' : 'पहले राज्य चुनें'} />
                       </SelectTrigger>
                       <SelectContent>
@@ -1799,12 +1834,12 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
 
                   {/* Skill */}
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">कौशल चुनें</Label>
+                    <Label className="text-xs font-medium text-white/80">कौशल चुनें</Label>
                     <Select
                       value={filters.skill || '__all'}
                       onValueChange={(v) => handleFilterChange('skill', v)}
                     >
-                      <SelectTrigger className="w-full">
+                      <SelectTrigger className="w-full bg-white/15 border-white/20 text-white [&>span]:text-white [&>svg]:text-white/70">
                         <SelectValue placeholder="कौशल चुनें" />
                       </SelectTrigger>
                       <SelectContent>
@@ -1825,7 +1860,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
 
                   {/* Gender */}
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">लिंग चुनें</Label>
+                    <Label className="text-xs font-medium text-white/80">लिंग चुनें</Label>
                     <Select
                       value={filters.gender || '__all'}
                       onValueChange={(v) => handleFilterChange('gender', v)}
@@ -1848,13 +1883,13 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 <div className="mt-4 flex flex-wrap items-end gap-4">
                   {/* Block */}
                   <div className="flex flex-col gap-1.5 min-w-[180px]">
-                    <Label className="text-xs font-medium text-muted-foreground">ब्लॉक चुनें</Label>
+                    <Label className="text-xs font-medium text-white/80">ब्लॉक चुनें</Label>
                     <Select
                       value={filters.block || '__all'}
                       onValueChange={(v) => handleFilterChange('block', v)}
                       disabled={!filters.district || blocks.length === 0}
                     >
-                      <SelectTrigger className="w-full">
+                      <SelectTrigger className="w-full bg-white/15 border-white/20 text-white [&>span]:text-white [&>svg]:text-white/70 disabled:opacity-50">
                         <SelectValue placeholder={filters.district ? 'ब्लॉक चुनें' : 'पहले ज़िला चुनें'} />
                       </SelectTrigger>
                       <SelectContent>
@@ -1868,29 +1903,29 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
 
                   {/* Rate Range */}
                   <div className="flex flex-col gap-1.5 min-w-[220px]">
-                    <Label className="text-xs font-medium text-muted-foreground">दर सीमा (₹/दिन)</Label>
+                    <Label className="text-xs font-medium text-white/80">दर सीमा (₹/दिन)</Label>
                     <div className="flex items-center gap-2">
                       <Input
                         type="number"
                         placeholder="न्यूनतम ₹"
                         value={filters.minRate}
                         onChange={(e) => handleFilterChange('minRate', e.target.value)}
-                        className="flex-1"
+                        className="flex-1 bg-white/15 border-white/20 text-white placeholder:text-white/50"
                       />
-                      <span className="text-muted-foreground text-sm">-</span>
+                      <span className="text-white/70 text-sm">-</span>
                       <Input
                         type="number"
                         placeholder="अधिकतम ₹"
                         value={filters.maxRate}
                         onChange={(e) => handleFilterChange('maxRate', e.target.value)}
-                        className="flex-1"
+                        className="flex-1 bg-white/15 border-white/20 text-white placeholder:text-white/50"
                       />
                     </div>
                   </div>
 
                   {/* Available Only */}
                   <div className="flex items-center justify-center h-9 gap-2 ml-auto">
-                    <Label htmlFor="available-toggle-desktop" className="text-sm font-medium whitespace-nowrap dark:text-foreground">
+                    <Label htmlFor="available-toggle-desktop" className="text-sm font-medium whitespace-nowrap text-white">
                       सिर्फ़ खाली मजदूर
                     </Label>
                     <Switch
@@ -1908,11 +1943,11 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                       setSheetOpen(false)
                       setHasSearched(true)
                     }}
-                    className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white"
+                    className="bg-white text-emerald-700 hover:bg-emerald-50 font-semibold"
                   >
                     फ़िल्टर लगाएं
                   </Button>
-                  <Button variant="outline" onClick={clearFilters}>
+                  <Button variant="outline" onClick={clearFilters} className="bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white">
                     फ़िल्टर हटाएं
                   </Button>
                 </div>
@@ -1925,73 +1960,73 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
         {activeFilterCount > 0 && (
           <div className="flex items-center gap-2 flex-wrap mb-4">
             {filters.state && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 राज्य: {filters.state}
-                <button onClick={() => removeFilterBadge('state')} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => removeFilterBadge('state')} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {filters.district && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 ज़िला: {filters.district}
-                <button onClick={() => removeFilterBadge('district')} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => removeFilterBadge('district')} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {filters.block && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 ब्लॉक: {filters.block}
-                <button onClick={() => removeFilterBadge('block')} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => removeFilterBadge('block')} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {filters.village && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 गाँव: {filters.village}
-                <button onClick={() => handleFilterChange('village', '')} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => handleFilterChange('village', '')} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {filters.wardNo && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 वार्ड: {filters.wardNo}
-                <button onClick={() => handleFilterChange('wardNo', '')} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => handleFilterChange('wardNo', '')} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {filters.skill && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 कौशल: {filters.skill}
-                <button onClick={() => removeFilterBadge('skill')} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => removeFilterBadge('skill')} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {filters.gender && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 लिंग: {genderLabel(filters.gender)}
-                <button onClick={() => removeFilterBadge('gender')} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => removeFilterBadge('gender')} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {(filters.minRate || filters.maxRate) && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 ₹{filters.minRate || '0'} - ₹{filters.maxRate || '∞'}
-                <button onClick={() => { handleFilterChange('minRate', ''); handleFilterChange('maxRate', '') }} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => { handleFilterChange('minRate', ''); handleFilterChange('maxRate', '') }} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {filters.availableOnly && (
-              <Badge variant="secondary" className="gap-1 pr-1 py-1 dark:bg-emerald-900/40 dark:text-emerald-300">
+              <Badge variant="secondary" className="gap-1 pr-1 py-1 bg-white/15 text-white/90 border border-white/20">
                 सिर्फ़ खाली मजदूर
-                <button onClick={() => removeFilterBadge('availableOnly')} className="ml-1 hover:bg-muted rounded-full p-0.5">
+                <button onClick={() => removeFilterBadge('availableOnly')} className="ml-1 hover:bg-white/20 rounded-full p-0.5">
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
@@ -2008,18 +2043,18 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
           </div>
         ) : searchType === 'worker' && workers.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="h-20 w-20 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center mb-4">
-              <Search className="h-10 w-10 text-emerald-300" />
+            <div className="h-20 w-20 rounded-full bg-white/10 flex items-center justify-center mb-4">
+              <Search className="h-10 w-10 text-white/40" />
             </div>
-            <h3 className="text-lg font-semibold text-foreground mb-1">
+            <h3 className="text-lg font-semibold text-white mb-1">
               कोई मजदूर नहीं मिला
             </h3>
-            <p className="text-muted-foreground text-sm max-w-sm mb-4">
+            <p className="text-white/60 text-sm max-w-sm mb-4">
               अपने इलाके में मजदूर खोजने के लिए फ़िल्टर या खोज बदलकर देखें।
             </p>
             <Button
               variant="outline"
-              className="gap-2"
+              className="gap-2 bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white"
               onClick={clearFilters}
             >
               <Filter className="h-4 w-4" />
@@ -2028,18 +2063,18 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
           </div>
         ) : searchType === 'farmer' && farmers.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="h-20 w-20 rounded-full bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center mb-4">
-              <Sprout className="h-10 w-10 text-amber-300" />
+            <div className="h-20 w-20 rounded-full bg-white/10 flex items-center justify-center mb-4">
+              <Sprout className="h-10 w-10 text-white/40" />
             </div>
-            <h3 className="text-lg font-semibold text-foreground mb-1">
+            <h3 className="text-lg font-semibold text-white mb-1">
               कोई किसान नहीं मिला
             </h3>
-            <p className="text-muted-foreground text-sm max-w-sm mb-4">
+            <p className="text-white/60 text-sm max-w-sm mb-4">
               अपने इलाके में किसान खोजने के लिए फ़िल्टर या खोज बदलकर देखें।
             </p>
             <Button
               variant="outline"
-              className="gap-2"
+              className="gap-2 bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white"
               onClick={clearFilters}
             >
               <Filter className="h-4 w-4" />
@@ -2062,13 +2097,13 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
 
         {/* Pagination */}
         {!loading && (searchType === 'worker' ? pagination.totalPages : farmerPagination.totalPages) > 1 && (
-          <div className="flex items-center justify-center gap-1.5 mt-8 pb-8">
+          <div className="flex items-center justify-center gap-1.5 mt-8 pb-4">
             <Button
               variant="outline"
               size="sm"
               disabled={currentPage === 1}
               onClick={() => handlePageChange(currentPage - 1)}
-              className="gap-1 rounded-lg dark:hover:bg-emerald-50 dark:hover:text-emerald-700 dark:bg-card dark:border-border dark:text-foreground"
+              className="gap-1 rounded-lg bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white disabled:opacity-50"
             >
               <ChevronLeft className="h-4 w-4" />
               <span className="hidden sm:inline">पिछला</span>
@@ -2078,7 +2113,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
               page === '...' ? (
                 <span
                   key={`dots-${idx}`}
-                  className="px-2 text-muted-foreground text-sm select-none"
+                  className="px-2 text-white/60 text-sm select-none"
                 >
                   ...
                 </span>
@@ -2089,10 +2124,10 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                   size="sm"
                   onClick={() => handlePageChange(page)}
                   className={cn(
-                    "rounded-lg min-w-[36px] dark:hover:bg-emerald-50 dark:hover:text-emerald-700 dark:bg-card dark:border-border dark:text-foreground",
+                    "rounded-lg min-w-[36px]",
                     currentPage === page
-                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                      : ''
+                      ? 'bg-white text-emerald-700 hover:bg-emerald-50'
+                      : 'bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white'
                   )}
                 >
                   {page}
@@ -2105,14 +2140,15 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
               size="sm"
               disabled={currentPage === (searchType === 'worker' ? pagination.totalPages : farmerPagination.totalPages)}
               onClick={() => handlePageChange(currentPage + 1)}
-              className="gap-1 rounded-lg dark:hover:bg-emerald-50 dark:hover:text-emerald-700 dark:bg-card dark:border-border dark:text-foreground"
+              className="gap-1 rounded-lg bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white disabled:opacity-50"
             >
               <span className="hidden sm:inline">अगला</span>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         )}
-      </div>
+        </div>
+      </section>
     </div>
   )
 }

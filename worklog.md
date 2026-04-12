@@ -617,3 +617,20 @@ Stage Summary:
 - Grid supports 2 columns on mobile, 3 on tablet, 4 on desktop
 - All glassmorphism styling, gradients, animations preserved
 - File modified: src/components/portal/HomeView.tsx
+---
+Task ID: 2
+Agent: main
+Task: Fix square profile cards - add overflow-hidden to prevent content overflow
+
+Work Log:
+- Analyzed uploaded screenshot with VLM - identified it shows a WorkerCard on dark green/teal background
+- Found that aspect-square was already applied but content was overflowing, breaking the square ratio
+- Added overflow-hidden to outer wrapper divs of WorkerCard, FarmerCard, and WorkerCardSkeleton
+- Added overflow-y-auto to content area divs for scrollable content within the square
+- Verified: Lint passes, dev server returns HTTP 200, aspect-square present in page output
+
+Stage Summary:
+- All 3 card types (WorkerCard, FarmerCard, WorkerCardSkeleton) now have aspect-square overflow-hidden
+- Content areas have overflow-y-auto for graceful content handling
+- Grid: 2 cols mobile, 3 cols tablet, 4 cols desktop
+- File modified: src/components/portal/HomeView.tsx

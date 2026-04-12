@@ -717,7 +717,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
   // ─── Worker Card Skeleton ────────────────────────────────────────────────
 
   const WorkerCardSkeleton = () => (
-    <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 aspect-square">
+    <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 aspect-square overflow-hidden">
       <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 p-3 sm:p-4 h-full flex flex-col items-center justify-center text-center">
         <Skeleton className="h-14 w-14 rounded-full shrink-0 bg-white/20 mx-auto" />
         <div className="mt-2.5 w-full space-y-1.5">
@@ -811,14 +811,14 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
         animate="visible"
       >
         {/* Outer wrapper with gradient border */}
-        <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 aspect-square">
+        <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 transition-all duration-200 hover:shadow-lg aspect-square overflow-hidden">
           {/* Glass card */}
           <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group h-full flex flex-col">
             {/* Subtle decorative blobs */}
             <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-emerald-400/10 pointer-events-none" />
             <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-teal-400/10 pointer-events-none" />
 
-            <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full">
+            <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full overflow-y-auto">
               {/* 1. AVATAR */}
               <Avatar className="h-14 w-14 border-2 border-white/30 shrink-0 mx-auto">
                 {worker.user.profilePhoto ? (
@@ -950,14 +950,14 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
       animate="visible"
     >
       {/* Outer wrapper with amber-to-orange gradient border */}
-      <div className="rounded-2xl p-[2px] bg-gradient-to-br from-amber-500 to-orange-600 dark:from-amber-900 dark:to-orange-900 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 aspect-square">
+      <div className="rounded-2xl p-[2px] bg-gradient-to-br from-amber-500 to-orange-600 dark:from-amber-900 dark:to-orange-900 transition-all duration-200 hover:shadow-lg aspect-square overflow-hidden">
         {/* Glass card */}
         <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group h-full flex flex-col">
           {/* Subtle decorative blobs */}
           <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-amber-400/10 pointer-events-none" />
           <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-orange-400/10 pointer-events-none" />
 
-          <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full">
+          <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full overflow-y-auto">
             {/* 1. AVATAR */}
             <Avatar className="h-14 w-14 border-2 border-white/30 shrink-0 mx-auto">
               {farmer.user.profilePhoto ? (

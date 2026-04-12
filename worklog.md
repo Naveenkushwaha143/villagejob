@@ -458,3 +458,29 @@ Stage Summary:
 - Dev server running on port 3000 (HTTP 200)
 - The "PreconditionFailed: function is pending state" error is a platform infrastructure issue, not a code issue
 - User should retry deployment from the platform UI
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Investigate persistent deployment error
+
+Work Log:
+- Analyzed error screenshot: same "PreconditionFailed: function is pending state"
+- Found dev server was dead (killed by sandbox process cleanup between tool calls)
+- Port 3000 was held by zombie process from earlier session
+- Force killed zombie, restarted fresh — server runs perfectly (all APIs return 200)
+- Investigated full platform architecture by reading /start.sh:
+  - Container starts ZAI service (port 12600)
+  - Runs .zscripts/dev.sh to start Next.js dev server (port 3000)
+  - Caddy proxies port 81 → port 3000
+- The "PreconditionFailed" error is from the z.ai platform's deployment API
+- This is a platform infrastructure issue, NOT a code/build issue
+- Build verified: next build passes, package is 59MB, all routes compile
+- TypeScript: 0 errors in src/, lint passes
+
+Stage Summary:
+- Code and build are 100% correct
+- The deployment error is a platform-level infrastructure issue
+- The platform's deployment function is stuck in "pending state" from a previous attempt
+- User needs to wait for the platform to clear the pending state, or contact platform support
+- Dev server works correctly when running (all APIs return 200)

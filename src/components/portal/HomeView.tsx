@@ -717,27 +717,24 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
   // ─── Worker Card Skeleton ────────────────────────────────────────────────
 
   const WorkerCardSkeleton = () => (
-    <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900">
-      <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 p-4">
-        <div className="flex items-start gap-3">
-          <Skeleton className="h-16 w-16 rounded-full shrink-0 bg-white/20" />
-          <div className="flex-1 min-w-0 space-y-2">
-            <Skeleton className="h-4 w-3/4 bg-white/20" />
-            <Skeleton className="h-3 w-full bg-white/10" />
-          </div>
+    <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 aspect-square">
+      <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 p-3 sm:p-4 h-full flex flex-col items-center justify-center text-center">
+        <Skeleton className="h-14 w-14 rounded-full shrink-0 bg-white/20 mx-auto" />
+        <div className="mt-2.5 w-full space-y-1.5">
+          <Skeleton className="h-4 w-3/4 mx-auto bg-white/20" />
+          <Skeleton className="h-3 w-1/2 mx-auto bg-white/10" />
         </div>
-        <div className="mt-2.5 flex items-center gap-2">
+        <div className="mt-2.5 flex items-center justify-center gap-2">
           <Skeleton className="h-5 w-20 rounded-full bg-white/15" />
           <Skeleton className="h-5 w-14 rounded-full bg-white/15" />
         </div>
-        <div className="mt-2.5 flex gap-1.5 flex-wrap">
-          <Skeleton className="h-5 w-16 rounded-full bg-white/10" />
-          <Skeleton className="h-5 w-20 rounded-full bg-white/10" />
+        <div className="mt-2 flex gap-1.5 flex-wrap justify-center">
           <Skeleton className="h-5 w-14 rounded-full bg-white/10" />
+          <Skeleton className="h-5 w-16 rounded-full bg-white/10" />
         </div>
-        <div className="mt-3 border-t border-white/10 pt-3 flex items-center justify-between">
-          <Skeleton className="h-3 w-28 bg-white/10" />
-          <div className="flex items-center gap-2">
+        <div className="mt-auto pt-3 border-t border-white/10 w-full flex flex-col items-center gap-2">
+          <Skeleton className="h-3 w-24 bg-white/10" />
+          <div className="flex items-center gap-1.5">
             <Skeleton className="h-7 w-24 rounded-full bg-white/20" />
             <Skeleton className="h-7 w-7 rounded-full bg-white/10" />
             <Skeleton className="h-7 w-7 rounded-full bg-white/10" />
@@ -814,37 +811,37 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
         animate="visible"
       >
         {/* Outer wrapper with gradient border */}
-        <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5">
+        <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 aspect-square">
           {/* Glass card */}
-          <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group">
+          <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group h-full flex flex-col">
             {/* Subtle decorative blobs */}
             <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-emerald-400/10 pointer-events-none" />
             <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-teal-400/10 pointer-events-none" />
 
-            <div className="relative p-4">
-              {/* 1. TOP ROW: Avatar + Name + Location */}
-              <div className="flex items-start gap-3">
-                <Avatar className="h-16 w-16 border-2 border-white/30 shrink-0">
-                  {worker.user.profilePhoto ? (
-                    <AvatarImage src={worker.user.profilePhoto} alt={worker.user.firstName} />
-                  ) : null}
-                  <AvatarFallback className="bg-white/20 text-white font-semibold text-lg">
-                    {getInitials(worker.user.firstName, worker.user.lastName)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-base text-white truncate">
-                    {worker.user.firstName} {worker.user.lastName}
-                  </h3>
-                  <div className="flex items-center gap-1 mt-0.5 text-white/70 text-xs">
-                    <MapPin className="h-3 w-3 shrink-0" />
-                    <span className="truncate">{formatLocation(worker)}</span>
-                  </div>
-                </div>
+            <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full">
+              {/* 1. AVATAR */}
+              <Avatar className="h-14 w-14 border-2 border-white/30 shrink-0 mx-auto">
+                {worker.user.profilePhoto ? (
+                  <AvatarImage src={worker.user.profilePhoto} alt={worker.user.firstName} />
+                ) : null}
+                <AvatarFallback className="bg-white/20 text-white font-semibold text-lg">
+                  {getInitials(worker.user.firstName, worker.user.lastName)}
+                </AvatarFallback>
+              </Avatar>
+
+              {/* 2. NAME */}
+              <h3 className="font-bold text-sm sm:text-base text-white truncate mt-2 w-full">
+                {worker.user.firstName} {worker.user.lastName}
+              </h3>
+
+              {/* 3. LOCATION */}
+              <div className="flex items-center gap-1 mt-0.5 text-white/70 text-xs">
+                <MapPin className="h-3 w-3 shrink-0" />
+                <span className="truncate">{formatLocation(worker)}</span>
               </div>
 
-              {/* 2. STATUS + BADGES ROW */}
-              <div className="mt-2.5 flex items-center justify-between gap-2">
+              {/* 4. STATUS + BADGES */}
+              <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
                 <span
                   className={cn(
                     'inline-flex items-center gap-1 text-xs rounded-full px-2.5 py-1 bg-white/15',
@@ -863,9 +860,9 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 <span className="text-xs rounded-full px-2.5 py-1 bg-white/15">मजदूर</span>
               </div>
 
-              {/* 3. SKILLS ROW */}
+              {/* 5. SKILLS */}
               {visibleSkills.length > 0 && (
-                <div className="mt-2.5 flex gap-1.5 flex-wrap">
+                <div className="mt-2 flex gap-1.5 flex-wrap justify-center">
                   {visibleSkills.map((ws) => (
                     <span
                       key={ws.skill.id}
@@ -895,11 +892,8 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 </div>
               )}
 
-              {/* 4. SEPARATOR */}
-              <div className="mt-3 border-t border-white/10" />
-
-              {/* 5. BOTTOM ROW */}
-              <div className="mt-3 flex items-center justify-between gap-2">
+              {/* 6. BOTTOM ROW - pushed to bottom */}
+              <div className="mt-auto pt-3 border-t border-white/10 w-full flex flex-col items-center gap-2">
                 <div className="flex items-center gap-1 text-white/60 text-xs">
                   <Clock className="h-3 w-3" />
                   <span>
@@ -956,37 +950,37 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
       animate="visible"
     >
       {/* Outer wrapper with amber-to-orange gradient border */}
-      <div className="rounded-2xl p-[2px] bg-gradient-to-br from-amber-500 to-orange-600 dark:from-amber-900 dark:to-orange-900 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5">
+      <div className="rounded-2xl p-[2px] bg-gradient-to-br from-amber-500 to-orange-600 dark:from-amber-900 dark:to-orange-900 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 aspect-square">
         {/* Glass card */}
-        <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group">
+        <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group h-full flex flex-col">
           {/* Subtle decorative blobs */}
           <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-amber-400/10 pointer-events-none" />
           <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-orange-400/10 pointer-events-none" />
 
-          <div className="relative p-4">
-            {/* 1. TOP ROW: Avatar + Name + Location */}
-            <div className="flex items-start gap-3">
-              <Avatar className="h-16 w-16 border-2 border-white/30 shrink-0">
-                {farmer.user.profilePhoto ? (
-                  <AvatarImage src={farmer.user.profilePhoto} alt={farmer.user.firstName} />
-                ) : null}
-                <AvatarFallback className="bg-white/20 text-white font-semibold text-lg">
-                  {getInitials(farmer.user.firstName, farmer.user.lastName)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-base text-white truncate">
-                  {farmer.user.firstName} {farmer.user.lastName}
-                </h3>
-                <div className="flex items-center gap-1 mt-0.5 text-white/70 text-xs">
-                  <MapPin className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{formatFarmerLocation(farmer)}</span>
-                </div>
-              </div>
+          <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full">
+            {/* 1. AVATAR */}
+            <Avatar className="h-14 w-14 border-2 border-white/30 shrink-0 mx-auto">
+              {farmer.user.profilePhoto ? (
+                <AvatarImage src={farmer.user.profilePhoto} alt={farmer.user.firstName} />
+              ) : null}
+              <AvatarFallback className="bg-white/20 text-white font-semibold text-lg">
+                {getInitials(farmer.user.firstName, farmer.user.lastName)}
+              </AvatarFallback>
+            </Avatar>
+
+            {/* 2. NAME */}
+            <h3 className="font-bold text-sm sm:text-base text-white truncate mt-2 w-full">
+              {farmer.user.firstName} {farmer.user.lastName}
+            </h3>
+
+            {/* 3. LOCATION */}
+            <div className="flex items-center gap-1 mt-0.5 text-white/70 text-xs">
+              <MapPin className="h-3 w-3 shrink-0" />
+              <span className="truncate">{formatFarmerLocation(farmer)}</span>
             </div>
 
-            {/* 2. BADGES ROW */}
-            <div className="mt-2.5 flex items-center gap-2 flex-wrap">
+            {/* 4. BADGES */}
+            <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1 text-xs rounded-full px-2.5 py-1 bg-white/15">
                 <Sprout className="h-3 w-3" />
                 किसान
@@ -998,20 +992,17 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
               )}
             </div>
 
-            {/* 3. FARM NAME (if exists) */}
+            {/* 5. FARM NAME (if exists) */}
             {farmer.farmName && (
-              <div className="mt-2">
+              <div className="mt-2 flex justify-center">
                 <span className="text-xs rounded-full px-2.5 py-1 bg-white/10 border border-white/10">
                   {farmer.farmName}
                 </span>
               </div>
             )}
 
-            {/* 4. SEPARATOR */}
-            <div className="mt-3 border-t border-white/10" />
-
-            {/* 5. BOTTOM ROW */}
-            <div className="mt-3 flex items-center justify-between gap-2">
+            {/* 6. BOTTOM ROW - pushed to bottom */}
+            <div className="mt-auto pt-3 border-t border-white/10 w-full flex flex-col items-center gap-2">
               <div className="flex items-center gap-1 text-white/60 text-xs">
                 <Calendar className="h-3 w-3" />
                 <span>
@@ -2036,7 +2027,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
 
         {/* Cards Grid - Workers or Farmers based on searchType */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
               <WorkerCardSkeleton key={i} />
             ))}
@@ -2082,13 +2073,13 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             </Button>
           </div>
         ) : searchType === 'worker' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {workers.map((worker, index) => (
               <WorkerCard key={worker.id} worker={worker} index={index} />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {farmers.map((farmer, index) => (
               <FarmerCard key={farmer.id} farmer={farmer} index={index} />
             ))}

@@ -560,3 +560,60 @@ Stage Summary:
 - All UI elements within section updated for dark background
 - Profiles now visible immediately on page load (auto-fetches on mount)
 - File modified: src/components/portal/HomeView.tsx
+
+---
+Task ID: 1
+Agent: full-stack-developer
+Task: Convert WorkerCard, FarmerCard, and WorkerCardSkeleton to square shape
+
+Work Log:
+- Read worklog.md and HomeView.tsx to understand current card structure
+- WorkerCard (lines 805-947): Converted from horizontal layout to square vertical centered layout
+  - Added `aspect-square` to outer gradient wrapper div
+  - Made inner glass card `h-full flex flex-col` to fill square
+  - Restructured content: avatar centered at top (h-14 w-14, mx-auto), name centered (text-center), location centered, status/badges centered (justify-center), skills centered (justify-center)
+  - Bottom row (rate + buttons) uses `mt-auto` to push to bottom, centered with `flex flex-col items-center`
+  - Changed padding from `p-4` to `p-3 sm:p-4` for better square proportions
+  - Removed horizontal flex layout, made all content vertical and centered
+  - Kept all glassmorphism classes, gradient colors, Framer Motion animation, tooltips, and buttons
+- FarmerCard (lines 951-1049): Same square treatment with amber/orange gradient colors preserved
+  - Added `aspect-square` to outer wrapper
+  - Restructured to vertical centered layout matching WorkerCard pattern
+  - Bottom row with `mt-auto`, centered action buttons
+  - Kept all amber/orange gradient styling, Sprout icon, farm type/farm name badges
+- WorkerCardSkeleton (lines 719-748): Updated to match new square card shape
+  - Added `aspect-square` to outer wrapper
+  - Inner skeleton div uses `h-full flex flex-col items-center justify-center text-center`
+  - Avatar skeleton centered with `mx-auto`
+  - Text skeletons centered with `mx-auto` and reduced widths
+  - Bottom section uses `mt-auto` like real cards
+- Grid containers (3 locations): Changed from `grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4` to `grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4`
+- ESLint passes cleanly (0 errors, 0 warnings)
+- Dev server responding HTTP 200
+
+Stage Summary:
+- All 3 card components (WorkerCard, FarmerCard, WorkerCardSkeleton) converted to square shape
+- Vertical centered layout with avatar at top, content centered, action buttons at bottom
+- Grid updated to show more cards per row (2/3/4 columns) to complement square cards
+- All glassmorphism styling, gradient colors, animations, and functionality preserved
+- File modified: src/components/portal/HomeView.tsx
+---
+Task ID: 1
+Agent: main
+Task: Convert worker and farmer profile cards to square shape on home page
+
+Work Log:
+- Read HomeView.tsx to understand current WorkerCard, FarmerCard, and WorkerCardSkeleton layout
+- Identified all card components and grid containers
+- Used fullstack-developer subagent to make changes
+- WorkerCard: Added aspect-square, restructured to vertical centered layout (avatar top, name, location, status, skills, bottom row with mt-auto)
+- FarmerCard: Same square treatment with amber/orange gradients preserved
+- WorkerCardSkeleton: Updated to match square shape
+- Grid containers: Changed from grid-cols-1/2/3 to grid-cols-2/3/4 for better square card display
+- Verified: Lint passes (0 errors), dev server returns HTTP 200
+
+Stage Summary:
+- Worker profile cards are now square-shaped with centered vertical layout
+- Grid supports 2 columns on mobile, 3 on tablet, 4 on desktop
+- All glassmorphism styling, gradients, animations preserved
+- File modified: src/components/portal/HomeView.tsx

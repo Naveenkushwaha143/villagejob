@@ -744,59 +744,6 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
     </div>
   )
 
-  // ─── Farmer Inline Card (for hero results) ────────────────────────────
-
-  const FarmerInlineCard = ({ farmer }: { farmer: FarmerListItem }) => (
-    <Card className="bg-white/10 backdrop-blur-sm border border-white/15 text-white relative overflow-hidden transition-all duration-200 hover:bg-white/20 hover:scale-[1.02] cursor-pointer group">
-      <CardContent className="p-3">
-        <div className="flex items-start gap-2">
-          <Avatar className="h-10 w-10 border border-white/20 shrink-0">
-            {farmer.user.profilePhoto ? (
-              <AvatarImage src={farmer.user.profilePhoto} alt={farmer.user.firstName} />
-            ) : null}
-            <AvatarFallback className="bg-white/20 text-white text-sm font-semibold">
-              {getInitials(farmer.user.firstName, farmer.user.lastName)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-xs truncate pr-16">
-              {farmer.user.firstName} {farmer.user.lastName}
-            </h3>
-            <div className="flex items-center gap-1 mt-0.5 text-white/70 text-[10px]">
-              <MapPin className="h-2.5 w-2.5 shrink-0" />
-              <span className="truncate">{formatFarmerLocation(farmer)}</span>
-            </div>
-            <div className="flex items-center gap-1 mt-1">
-              {farmer.farmType && (
-                <span className="text-[9px] bg-white/15 px-1.5 py-0.5 rounded-full">
-                  {farmer.farmType}
-                </span>
-              )}
-              {farmer.farmName && (
-                <span className="text-[9px] bg-white/15 px-1.5 py-0.5 rounded-full">
-                  {farmer.farmName}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-        <div className="mt-2 flex items-center justify-between">
-          <span className="text-[10px] text-white/70">
-            <Sprout className="h-2.5 w-2.5 inline mr-0.5" />
-            किसान
-          </span>
-          <Button
-            size="sm"
-            className="h-6 px-2 text-[10px] bg-white text-emerald-700 hover:bg-emerald-50 font-semibold rounded-md"
-            onClick={() => onViewFarmerProfile?.(farmer.id)}
-          >
-            देखें
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  )
-
   // ─── Worker Card ─────────────────────────────────────────────────────────
 
   const WorkerCard = ({ worker, index }: { worker: Worker; index: number }) => {
@@ -1288,8 +1235,8 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                   {searchType === 'worker' ? (
                     <>
                       {loading ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {Array.from({ length: 4 }).map((_, i) => (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          {Array.from({ length: 6 }).map((_, i) => (
                             <WorkerCardSkeleton key={i} />
                           ))}
                         </div>
@@ -1300,74 +1247,9 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                           <p className="text-xs text-white/40 mt-1">फ़िल्टर बदलकर दोबारा खोजें</p>
                         </div>
                       ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                           {workers.slice(0, 6).map((worker, index) => (
-                            <motion.div
-                              key={worker.id}
-                              custom={index}
-                              variants={cardVariants}
-                              initial="hidden"
-                              animate="visible"
-                            >
-                              <Card className="bg-white/10 backdrop-blur-sm border border-white/15 text-white relative overflow-hidden transition-all duration-200 hover:bg-white/20 hover:scale-[1.02] cursor-pointer group">
-                                <div className="absolute top-2 right-2 z-10">
-                                  <Badge
-                                    className={cn(
-                                      "text-[10px] font-bold px-1.5 py-0.5",
-                                      worker.isAvailable
-                                        ? "bg-emerald-500/40 text-emerald-100 border-emerald-400/40"
-                                        : "bg-amber-500/40 text-amber-100 border-amber-400/40"
-                                    )}
-                                    variant="outline"
-                                  >
-                                    {worker.isAvailable ? "खाली ✓" : "काम पर ⏳"}
-                                  </Badge>
-                                </div>
-                                <CardContent className="p-3">
-                                  <div className="flex items-start gap-2">
-                                    <Avatar className="h-10 w-10 border border-white/20 shrink-0">
-                                      {worker.user.profilePhoto ? (
-                                        <AvatarImage src={worker.user.profilePhoto} alt={worker.user.firstName} />
-                                      ) : null}
-                                      <AvatarFallback className="bg-white/20 text-white text-sm font-semibold">
-                                        {getInitials(worker.user.firstName, worker.user.lastName)}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1 min-w-0">
-                                      <h3 className="font-semibold text-xs truncate pr-16">
-                                        {worker.user.firstName} {worker.user.lastName}
-                                      </h3>
-                                      <div className="flex items-center gap-1 mt-0.5 text-white/70 text-[10px]">
-                                        <MapPin className="h-2.5 w-2.5 shrink-0" />
-                                        <span className="truncate">{formatLocation(worker)}</span>
-                                      </div>
-                                      <div className="flex items-center gap-1 mt-1">
-                                        {worker.skills.slice(0, 2).map((ws) => (
-                                          <span key={ws.skill.id} className="text-[9px] bg-white/15 px-1.5 py-0.5 rounded-full">
-                                            {ws.skill.nameHindi}
-                                          </span>
-                                        ))}
-                                        {worker.skills.length > 2 && (
-                                          <span className="text-[9px] text-white/50">+{worker.skills.length - 2}</span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="mt-2 flex items-center justify-between">
-                                    <span className="text-[10px] text-white/70">
-                                      {worker.dailyRate > 0 ? `₹${worker.dailyRate}/दिन` : 'बातचीत संभव'}
-                                    </span>
-                                    <Button
-                                      size="sm"
-                                      className="h-6 px-2 text-[10px] bg-white text-emerald-700 hover:bg-emerald-50 font-semibold rounded-md"
-                                      onClick={() => onViewProfile(worker.id)}
-                                    >
-                                      देखें
-                                    </Button>
-                                  </div>
-                                </CardContent>
-                              </Card>
-                            </motion.div>
+                            <WorkerCard key={worker.id} worker={worker} index={index} />
                           ))}
                         </div>
                       )}
@@ -1389,8 +1271,8 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                   ) : (
                     <>
                       {loading ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {Array.from({ length: 4 }).map((_, i) => (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          {Array.from({ length: 6 }).map((_, i) => (
                             <WorkerCardSkeleton key={i} />
                           ))}
                         </div>
@@ -1401,9 +1283,9 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                           <p className="text-xs text-white/40 mt-1">फ़िल्टर बदलकर दोबारा खोजें</p>
                         </div>
                       ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {farmers.slice(0, 6).map((farmer) => (
-                            <FarmerInlineCard key={farmer.id} farmer={farmer} />
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          {farmers.slice(0, 6).map((farmer, index) => (
+                            <FarmerCard key={farmer.id} farmer={farmer} index={index} />
                           ))}
                         </div>
                       )}

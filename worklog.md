@@ -634,3 +634,24 @@ Stage Summary:
 - Content areas have overflow-y-auto for graceful content handling
 - Grid: 2 cols mobile, 3 cols tablet, 4 cols desktop
 - File modified: src/components/portal/HomeView.tsx
+---
+Task ID: 1
+Agent: main
+Task: Convert hero section inline cards (worker + farmer) to square shape
+
+Work Log:
+- User uploaded screenshot showing rectangular profile cards and requested square shape conversion
+- Identified that hero section (search results area) used rectangular inline Card components while bottom section already had square WorkerCard/FarmerCard
+- Replaced inline worker cards in hero section with WorkerCard component (already square with aspect-square)
+- Replaced FarmerInlineCard usage in hero with FarmerCard component (already square)
+- Updated hero grid layouts from `grid-cols-1 sm:grid-cols-2` to `grid-cols-2 sm:grid-cols-3` to match square card grids
+- Removed FarmerInlineCard component definition (no longer needed)
+- Updated loading skeleton grids from 4 items to 6 items with same grid-cols-2 sm:grid-cols-3 layout
+- Verified: ESLint passes (0 errors), dev server running on port 3000
+
+Stage Summary:
+- Hero section worker cards now use square WorkerCard component instead of rectangular inline Card
+- Hero section farmer cards now use square FarmerCard component instead of rectangular FarmerInlineCard
+- All grids consistent: grid-cols-2 sm:grid-cols-3 for hero, grid-cols-2 md:grid-cols-3 lg:grid-cols-4 for main section
+- FarmerInlineCard component removed (unused)
+- File modified: src/components/portal/HomeView.tsx

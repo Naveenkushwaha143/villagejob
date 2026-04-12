@@ -1,7 +1,9 @@
 'use client'
 
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { HardHat, Sprout, ShieldCheck, ArrowRight, ArrowLeft } from 'lucide-react'
 
 interface RegisterSelectViewProps {
@@ -70,6 +72,12 @@ const item = {
 }
 
 export default function RegisterSelectView({ onSelectRole, onBack }: RegisterSelectViewProps) {
+  const [googleRole, setGoogleRole] = useState('worker')
+
+  const handleGoogleSignUp = () => {
+    window.location.href = `/api/auth/google/authorize?role=${encodeURIComponent(googleRole)}`
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
       {/* Background decoration */}
@@ -102,6 +110,77 @@ export default function RegisterSelectView({ onSelectRole, onBack }: RegisterSel
             अपनी भूमिका चुनें और गाँव रोज़गार पोर्टल से जुड़ें
           </p>
         </motion.div>
+
+        {/* Google Sign Up Card */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="mb-6"
+        >
+          <Card className="border-emerald-200 dark:border-emerald-800/50 overflow-hidden">
+            <CardContent className="p-5">
+              <div className="text-center mb-4">
+                <div className="inline-flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex items-center justify-center">
+                    <svg className="size-4" viewBox="0 0 24 24">
+                      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
+                      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-bold text-foreground">Google से तुरंत रजिस्टर करें</h3>
+                </div>
+                <p className="text-xs text-muted-foreground">बस एक क्लिक में Google खाते से रजिस्टर हो जाएं</p>
+              </div>
+
+              {/* Role Tabs for Google */}
+              <Tabs value={googleRole} onValueChange={setGoogleRole} className="mb-3">
+                <TabsList className="grid w-full grid-cols-3 h-10">
+                  <TabsTrigger value="worker" className="flex items-center gap-1.5 text-xs data-[state=active]:bg-emerald-600 data-[state=active]:text-white">
+                    <HardHat className="size-3.5" />
+                    मजदूर
+                  </TabsTrigger>
+                  <TabsTrigger value="farmer" className="flex items-center gap-1.5 text-xs data-[state=active]:bg-amber-500 data-[state=active]:text-white">
+                    <Sprout className="size-3.5" />
+                    किसान
+                  </TabsTrigger>
+                  <TabsTrigger value="admin" className="flex items-center gap-1.5 text-xs data-[state=active]:bg-red-500 data-[state=active]:text-white">
+                    <ShieldCheck className="size-3.5" />
+                    एडमिन
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+
+              {/* Google Sign Up Button */}
+              <button
+                type="button"
+                onClick={handleGoogleSignUp}
+                className="w-full h-11 flex items-center justify-center gap-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 font-semibold text-sm transition-all shadow-sm hover:shadow-md active:scale-[0.98]"
+              >
+                <svg className="size-5 shrink-0" viewBox="0 0 24 24">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+                </svg>
+                Google से साइन अप करें
+              </button>
+
+              <p className="text-center text-[11px] text-muted-foreground mt-2">
+                Google खाते से नाम और ईमेल लिया जाएगा
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Divider */}
+        <div className="flex items-center gap-3 mb-6">
+          <div className="flex-1 h-px bg-border" />
+          <span className="text-xs text-muted-foreground font-medium">या मैनुअल रजिस्टर करें</span>
+          <div className="flex-1 h-px bg-border" />
+        </div>
 
         {/* Role Cards */}
         <motion.div

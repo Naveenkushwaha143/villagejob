@@ -655,3 +655,34 @@ Stage Summary:
 - All grids consistent: grid-cols-2 sm:grid-cols-3 for hero, grid-cols-2 md:grid-cols-3 lg:grid-cols-4 for main section
 - FarmerInlineCard component removed (unused)
 - File modified: src/components/portal/HomeView.tsx
+---
+Task ID: 1
+Agent: main
+Task: Add Google Sign-Up to register and login pages
+
+Work Log:
+- Verified Google OAuth flow exists and works:
+  - /api/auth/google/authorize redirects to Google with role param
+  - /api/auth/google/exchange creates new user + profile if not found
+  - LoginView already has Google Sign-In button
+- Updated RegisterSelectView:
+  - Added prominent "Google से तुरंत रजिस्टर करें" card at top
+  - Google icon + title + description
+  - Role selector tabs (मजदूर/किसान/एडमिन) for choosing signup role
+  - "Google से साइन अप करें" button redirects to /api/auth/google/authorize?role={selectedRole}
+  - Divider "या मैनुअल रजिस्टर करें" separating from manual registration
+  - Added useState and Tabs imports
+- Updated WorkerRegisterView:
+  - Added "Google से मजदूर रजिस्टर करें" button above progress bar
+  - Divider "या ईमेल से रजिस्टर करें" below Google button
+- Updated FarmerRegisterView:
+  - Added "Google से किसान रजिस्टर करें" button above progress bar
+  - Divider "या ईमेल से रजिस्टर करें" below Google button
+- ESLint passes cleanly (0 errors, 0 warnings)
+
+Stage Summary:
+- Google Sign-Up added to 3 pages: RegisterSelectView, WorkerRegisterView, FarmerRegisterView
+- LoginView already had Google Sign-In (no changes needed)
+- Google OAuth flow auto-creates user + worker/farmer profile on first sign-up
+- Users can now register with one click using their Google account
+- Files modified: RegisterSelectView.tsx, WorkerRegisterView.tsx, FarmerRegisterView.tsx

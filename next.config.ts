@@ -11,6 +11,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    '/*': ['./db/custom.db'],
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

@@ -296,7 +296,7 @@ export default function FarmerProfileView({
     return (
       <div className="min-h-screen bg-background">
         {/* Hero skeleton */}
-        <div className="h-40 sm:h-48 bg-gradient-to-br from-amber-200 to-orange-300 dark:from-amber-950 dark:to-orange-950" />
+        <div className="h-40 sm:h-48 bg-linear-to-br from-amber-200 to-orange-300 dark:from-amber-950 dark:to-orange-950" />
 
         {/* Back button + avatar skeleton */}
         <div className="max-w-2xl mx-auto px-4 -mt-16 sm:-mt-18">
@@ -378,7 +378,7 @@ export default function FarmerProfileView({
       {/* ═══════════════════════════════════════════════════════════════════
           HERO SECTION — Amber/Orange Gradient with Decorative Shapes
           ═══════════════════════════════════════════════════════════════════ */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 dark:from-amber-900 dark:via-orange-950 dark:to-amber-900 h-40 sm:h-48">
+      <div className="relative overflow-hidden bg-linear-to-br from-amber-500 via-orange-500 to-amber-600 dark:from-amber-900 dark:via-orange-950 dark:to-amber-900 h-40 sm:h-48">
         {/* Decorative translucent shapes */}
         <div className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl" />
         <div className="absolute top-4 right-10 h-32 w-32 rounded-full bg-orange-400/10 blur-2xl" />
@@ -439,7 +439,7 @@ export default function FarmerProfileView({
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                     />
                   ) : (
-                    <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-800 dark:to-orange-800">
+                    <div className="h-full w-full flex items-center justify-center bg-linear-to-br from-amber-100 to-orange-100 dark:from-amber-800 dark:to-orange-800">
                       <span className="text-4xl sm:text-5xl font-bold text-amber-700 dark:text-amber-200">
                         {getInitials(farmer.user.firstName, farmer.user.lastName)}
                       </span>
@@ -472,7 +472,7 @@ export default function FarmerProfileView({
               {/* Badges Row */}
               <div className="flex items-center gap-2 flex-wrap justify-center mt-1">
                 {/* किसान role badge — always visible */}
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-linear-to-r from-amber-500 to-orange-500 text-white shadow-sm">
                   <Sprout className="h-3.5 w-3.5" />
                   किसान
                 </span>
@@ -511,7 +511,7 @@ export default function FarmerProfileView({
           ═══════════════════════════════════════════════════════════════════ */}
       <div className="max-w-2xl mx-auto px-4 mt-6">
         <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.1 }}>
-          <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
+          <div className="bg-linear-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
             <div className="flex items-center justify-around divide-x divide-amber-200/50 dark:divide-amber-800/50">
               {/* Farm Type */}
               <div className="flex flex-col items-center px-4 flex-1">
@@ -564,7 +564,7 @@ export default function FarmerProfileView({
         {/* ═══ NOT LOGGED IN: Show login prompt ═══ */}
         {!isAuthenticated && (
           <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.15 }}>
-            <div className="relative rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-200/60 dark:border-amber-800/40 p-6 text-center overflow-hidden">
+            <div className="relative rounded-2xl bg-linear-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-200/60 dark:border-amber-800/40 p-6 text-center overflow-hidden">
               {/* Decorative blob */}
               <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-amber-200/30 dark:bg-amber-700/20 blur-2xl" />
 
@@ -626,7 +626,7 @@ export default function FarmerProfileView({
           <>
             {/* Farm Details Card — Glassmorphic */}
             <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.15 }}>
-              <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
+              <div className="bg-linear-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-4">
                   <Sprout className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   खेत का विवरण
@@ -767,7 +767,7 @@ export default function FarmerProfileView({
 
             {/* Contact Info Card — Glassmorphic */}
             <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.2 }}>
-              <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
+              <div className="bg-linear-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-5">
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-4">
                   <Phone className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   संपर्क जानकारी
@@ -804,7 +804,7 @@ export default function FarmerProfileView({
 
             {/* Action Section — Send Work Request — Glassmorphic */}
             <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.25 }}>
-              <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-6 text-center">
+              <div className="bg-linear-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-6 text-center">
                 <div className="flex flex-col items-center gap-3">
                   <div className="h-14 w-14 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
                     <Send className="h-7 w-7 text-amber-600 dark:text-amber-400" />

@@ -79,11 +79,12 @@ export default function RegisterSelectView({ onSelectRole, onBack }: RegisterSel
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-rose-50 via-amber-50 to-cyan-50 dark:from-emerald-950 dark:via-teal-950 dark:to-cyan-950 px-4 py-8">
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-emerald-100 dark:bg-emerald-900/30 rounded-full opacity-40 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-amber-100 dark:bg-amber-900/30 rounded-full opacity-40 blur-3xl" />
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-cyan-100 dark:bg-cyan-900/30 rounded-full opacity-50 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-amber-100 dark:bg-amber-900/30 rounded-full opacity-50 blur-3xl" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-72 h-72 bg-fuchsia-100 dark:bg-teal-900/20 rounded-full opacity-35 blur-3xl" />
       </div>
 
       <div className="w-full max-w-4xl relative">
@@ -118,7 +119,7 @@ export default function RegisterSelectView({ onSelectRole, onBack }: RegisterSel
           transition={{ duration: 0.4, delay: 0.1 }}
           className="mb-6"
         >
-          <Card className="border-emerald-200 dark:border-emerald-800/50 overflow-hidden">
+          <Card className="border-white/70 dark:border-emerald-800/50 overflow-hidden bg-white/85 dark:bg-card/90 backdrop-blur-md shadow-xl">
             <CardContent className="p-5">
               <div className="text-center mb-4">
                 <div className="inline-flex items-center gap-2 mb-2">
@@ -196,19 +197,19 @@ export default function RegisterSelectView({ onSelectRole, onBack }: RegisterSel
                 <Card
                   onClick={() => onSelectRole(role.key)}
                   className={`
-                    w-full flex flex-col cursor-pointer transition-all duration-300
+                    w-full flex flex-col cursor-pointer transition-all duration-300 hover-chroma-card
                     ${role.borderColor}
                     ${role.hoverBorder}
                     hover:shadow-lg ${role.shadowColor}
                     hover:-translate-y-1.5
-                    dark:bg-card
+                    bg-white/85 dark:bg-card/90 backdrop-blur-sm
                     group
                   `}
                 >
                   <CardContent className="p-5 flex flex-col items-center text-center gap-3 flex-1">
                     {/* Icon Circle */}
                     <div className={`
-                      w-14 h-14 rounded-xl bg-gradient-to-br ${role.bg}
+                      w-14 h-14 rounded-xl bg-linear-to-br ${role.bg}
                       flex items-center justify-center shadow-lg
                       group-hover:scale-110 transition-transform duration-300 shrink-0
                     `}>

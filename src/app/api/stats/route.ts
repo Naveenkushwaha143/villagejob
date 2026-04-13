@@ -72,8 +72,26 @@ export async function GET(request: NextRequest) {
         phone: true,
         profilePhoto: true,
         createdAt: true,
+        worker: {
+          select: { id: true },
+        },
+        farmer: {
+          select: { id: true },
+        },
       },
     })
+
+    const safeRecentUsers = recentUsers.map((u) => ({
+      id: u.id,
+      firstName: u.firstName,
+      lastName: u.lastName,
+      role: u.role,
+      phone: u.phone,
+      profilePhoto: u.profilePhoto,
+      createdAt: u.createdAt,
+      workerId: u.worker?.id ?? null,
+      farmerId: u.farmer?.id ?? null,
+    }))
 
     // Top states
     const topStates = Array.from(stateMap.entries())
@@ -93,7 +111,7 @@ export async function GET(request: NextRequest) {
         maleWorkers,
         femaleWorkers,
         skillCategories,
-        recentUsers,
+        recentUsers: safeRecentUsers,
         topStates,
       },
     }

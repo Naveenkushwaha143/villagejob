@@ -58,24 +58,30 @@ async function fetchWithRetry(url: string, options: RequestInit, retries = 3, de
 }
 
 // Exchange authorization code for tokens
-async function exchangeCodeForTokens(code: string, redirectUri: string) {
+async function exchangeCodeForTokens(code: string, redirectUri: string, codeVerifier?: string) {
   const clientId = process.env.GOOGLE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET
 
-  if (!clientId || !clientSecret) {
-    throw new Error('Google OAuth credentials not configured')
+  if (!clientId) {
+    throw new Error('Google Client ID not configured')
   }
+  if (!clientSecret) {
+    throw new Error('GOOGLE_CLIENT_SECRET missing. Google Cloud Console se OAuth Client Secret lekar .env.local me set karein.')
+  }
+
+  const body = new URLSearchParams({
+    code,
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    grant_type: 'authorization_code',
+  })
+  body.set('client_secret', clientSecret)
+  if (codeVerifier) body.set('code_verifier', codeVerifier)
 
   const tokenResponse = await fetchWithRetry('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code,
-      client_id: clientId,
-      client_secret: clientSecret,
-      redirect_uri: redirectUri,
-      grant_type: 'authorization_code',
-    }),
+    body,
   })
 
   if (!tokenResponse.ok) {
@@ -225,10 +231,12 @@ export async function GET(request: NextRequest) {
 
     // Decode state to get role
     let role = 'worker'
+    let codeVerifier = ''
     if (stateParam) {
       try {
         const stateData = JSON.parse(Buffer.from(stateParam, 'base64url').toString())
         role = stateData.role || 'worker'
+        codeVerifier = stateData.v || ''
       } catch { /* use default */ }
     }
 
@@ -238,7 +246,7 @@ export async function GET(request: NextRequest) {
     const customRedirectUri = process.env.GOOGLE_REDIRECT_URI
 
     let redirectUri: string
-    if (customRedirectUri) {
+    if (customRedirectUri && customRedirectUri.includes('/api/auth/google/callback')) {
       redirectUri = customRedirectUri
     } else if (forwardedHost) {
       let host = forwardedHost
@@ -254,7 +262,7 @@ export async function GET(request: NextRequest) {
     console.log('Role:', role, 'Redirect URI:', redirectUri)
 
     // Step 1: Exchange code for tokens (with retry)
-    const tokens = await exchangeCodeForTokens(code, redirectUri)
+    const tokens = await exchangeCodeForTokens(code, redirectUri, codeVerifier)
 
     // Step 2: Get user info (with retry)
     const userInfo = await getGoogleUserInfo(tokens.access_token)

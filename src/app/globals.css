@@ -121,10 +121,36 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  button:not([disabled]),
+  a {
+    transition: filter 0.22s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+  }
+
+  button:not([disabled]):hover,
+  a:hover {
+    filter: brightness(1.06) saturate(1.16) hue-rotate(-6deg);
+  }
 }
 
 /* ─── 3D Card Utilities ─── */
 @layer utilities {
+  .hover-chroma {
+    transition: filter 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .hover-chroma:hover {
+    filter: brightness(1.06) saturate(1.18) hue-rotate(-8deg);
+  }
+
+  .hover-chroma-card {
+    transition: filter 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .hover-chroma-card:hover {
+    filter: brightness(1.04) saturate(1.15) hue-rotate(-8deg);
+  }
+
   .card-3d {
     transform-style: preserve-3d;
     perspective: 1000px;

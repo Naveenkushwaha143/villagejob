@@ -13,26 +13,38 @@ interface BeforeInstallPromptEvent extends Event {
 export default function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [showPrompt, setShowPrompt] = useState(false)
+  const [isStandalone, setIsStandalone] = useState(false)
   const [dismissed, setDismissed] = useState(() => {
     if (typeof window === 'undefined') return false
     const wasDismissed = localStorage.getItem('pwa-install-dismissed')
     if (wasDismissed) {
       const dismissedTime = parseInt(wasDismissed, 10)
-      if (Date.now() - dismissedTime < 3 * 24 * 60 * 60 * 1000) return true
+      if (Date.now() - dismissedTime < 24 * 60 * 60 * 1000) return true
     }
     if (window.matchMedia('(display-mode: standalone)').matches) return true
     return false
   })
 
   useEffect(() => {
+    setIsStandalone(window.matchMedia('(display-mode: standalone)').matches)
+
     const handler = (e: Event) => {
       e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)
-      setTimeout(() => setShowPrompt(true), 3000)
+      setTimeout(() => setShowPrompt(true), 1800)
     }
+
     window.addEventListener('beforeinstallprompt', handler)
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [])
+
+  useEffect(() => {
+    if (dismissed || isStandalone) return
+
+    // Fallback prompt for browsers that don't emit beforeinstallprompt reliably.
+    const fallbackTimer = window.setTimeout(() => setShowPrompt(true), 3500)
+    return () => window.clearTimeout(fallbackTimer)
+  }, [dismissed, isStandalone])
 
   const handleInstall = useCallback(async () => {
     if (!deferredPrompt) return
@@ -50,7 +62,7 @@ export default function PWAInstallPrompt() {
     localStorage.setItem('pwa-install-dismissed', String(Date.now()))
   }, [])
 
-  if (!showPrompt || dismissed || !deferredPrompt) return null
+  if (!showPrompt || dismissed || isStandalone) return null
 
   return (
     <AnimatePresence>
@@ -63,7 +75,7 @@ export default function PWAInstallPrompt() {
       >
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-emerald-200 dark:border-emerald-800/50 p-4 relative overflow-hidden">
           {/* Decorative gradient */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-green-500 to-emerald-600" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-emerald-400 via-green-500 to-emerald-600" />
 
           <button
             onClick={handleDismiss}
@@ -75,7 +87,7 @@ export default function PWAInstallPrompt() {
 
           <div className="flex items-start gap-3">
             {/* App Icon */}
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-200/50 dark:shadow-emerald-900/50">
+            <div className="w-12 h-12 rounded-xl bg-linear-to-br from-emerald-500 to-green-600 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-200/50 dark:shadow-emerald-900/50">
               <Smartphone className="w-6 h-6 text-white" />
             </div>
 
@@ -88,14 +100,20 @@ export default function PWAInstallPrompt() {
               </p>
 
               <div className="flex items-center gap-2 mt-3">
-                <Button
-                  size="sm"
-                  onClick={handleInstall}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8 px-3 gap-1.5 shadow-sm shadow-emerald-200/50 dark:shadow-emerald-900/50"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  इंस्टॉल करें
-                </Button>
+                {deferredPrompt ? (
+                  <Button
+                    size="sm"
+                    onClick={handleInstall}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8 px-3 gap-1.5 shadow-sm shadow-emerald-200/50 dark:shadow-emerald-900/50"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    इंस्टॉल करें
+                  </Button>
+                ) : (
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                    ब्राउज़र मेनू से Install App चुनें
+                  </span>
+                )}
                 <button
                   onClick={handleDismiss}
                   className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"

@@ -185,7 +185,7 @@ export default function WorkerProfileView({
     return (
       <div className="min-h-screen bg-background">
         {/* Hero skeleton */}
-        <div className="h-40 sm:h-48 bg-gradient-to-br from-emerald-200 to-teal-300 dark:from-emerald-950 dark:to-teal-950" />
+        <div className="h-40 sm:h-48 bg-linear-to-br from-emerald-200 to-teal-300 dark:from-emerald-950 dark:to-teal-950" />
 
         {/* Back button + avatar skeleton */}
         <div className="max-w-3xl mx-auto px-4 -mt-16 sm:-mt-18">
@@ -279,7 +279,7 @@ export default function WorkerProfileView({
       {/* ═══════════════════════════════════════════════════════════════════
           HERO SECTION — Gradient Background with Decorative Shapes
           ═══════════════════════════════════════════════════════════════════ */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-emerald-500 via-green-600 to-teal-700 dark:from-emerald-900 dark:via-green-950 dark:to-teal-950 h-40 sm:h-48">
+      <div className="relative overflow-hidden bg-linear-to-br from-emerald-500 via-green-600 to-teal-700 dark:from-emerald-900 dark:via-green-950 dark:to-teal-950 h-40 sm:h-48">
         {/* Decorative translucent shapes */}
         <div className="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-emerald-400/10 blur-2xl" />
         <div className="absolute top-4 right-10 h-32 w-32 rounded-full bg-teal-400/10 blur-2xl" />
@@ -340,7 +340,7 @@ export default function WorkerProfileView({
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                     />
                   ) : (
-                    <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-800 dark:to-teal-800">
+                    <div className="h-full w-full flex items-center justify-center bg-linear-to-br from-emerald-100 to-teal-100 dark:from-emerald-800 dark:to-teal-800">
                       <span className="text-4xl sm:text-5xl font-bold text-emerald-700 dark:text-emerald-200">
                         {getInitials(worker.user.firstName, worker.user.lastName)}
                       </span>
@@ -405,7 +405,7 @@ export default function WorkerProfileView({
                 )}
 
                 {/* मजदूर role badge */}
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-linear-to-r from-emerald-500 to-teal-500 text-white shadow-sm">
                   <Sparkles className="h-3.5 w-3.5" />
                   मजदूर
                 </span>
@@ -420,7 +420,7 @@ export default function WorkerProfileView({
           ═══════════════════════════════════════════════════════════════════ */}
       <div className="max-w-3xl mx-auto px-4 mt-6">
         <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.1 }}>
-          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+          <div className="bg-linear-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
             <div className="flex items-center justify-around divide-x divide-emerald-200/50 dark:divide-emerald-800/50">
               {/* Skills Count */}
               <div className="flex flex-col items-center px-4 flex-1">
@@ -522,7 +522,7 @@ export default function WorkerProfileView({
             </div>
           ) : (
             /* Login Required Card */
-            <div className="relative rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-200/60 dark:border-amber-800/40 p-6 text-center overflow-hidden">
+            <div className="relative rounded-2xl bg-linear-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50 border border-amber-200/60 dark:border-amber-800/40 p-6 text-center overflow-hidden">
               {/* Decorative blob */}
               <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-amber-200/30 dark:bg-amber-700/20 blur-2xl" />
 
@@ -533,7 +533,7 @@ export default function WorkerProfileView({
                 <h3 className="text-base font-semibold text-foreground">
                   संपर्क विवरण देखने के लिए लॉगिन करें
                 </h3>
-                <p className="text-sm text-muted-foreground max-w-[280px]">
+                <p className="text-sm text-muted-foreground max-w-70">
                   फ़ोन नंबर देखने और इस मजदूर से सीधे संपर्क करने के लिए साइन इन करें।
                 </p>
                 <Button
@@ -555,7 +555,7 @@ export default function WorkerProfileView({
       {isAuthenticated && hasPhone && (
         <div className="max-w-3xl mx-auto px-4 mt-4">
           <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.18 }}>
-            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-4">
+            <div className="bg-linear-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
@@ -590,7 +590,7 @@ export default function WorkerProfileView({
         {/* Bio Section */}
         {worker.bio && isAuthenticated && (
           <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.2 }}>
-            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+            <div className="bg-linear-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2.5">
                 <User className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 परिचय
@@ -605,7 +605,7 @@ export default function WorkerProfileView({
         {/* Experience Section */}
         {worker.experience && isAuthenticated && (
           <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.22 }}>
-            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+            <div className="bg-linear-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2.5">
                 <Star className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 अनुभव
@@ -620,7 +620,7 @@ export default function WorkerProfileView({
         {/* Skills Section */}
         {worker.skills.length > 0 && isAuthenticated && (
           <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.24 }}>
-            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+            <div className="bg-linear-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
                 <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 कौशल
@@ -655,7 +655,7 @@ export default function WorkerProfileView({
         {/* Full Address Section */}
         {isAuthenticated && (
           <motion.div initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.26 }}>
-            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
+            <div className="bg-linear-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-5">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2.5">
                 <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 पूरा पता

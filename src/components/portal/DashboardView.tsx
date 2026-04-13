@@ -69,6 +69,7 @@ import {
 
 interface DashboardViewProps {
   onViewProfile: (workerId: string) => void
+  onViewFarmerProfile?: (farmerId: string) => void
 }
 
 interface SkillItem {
@@ -100,6 +101,8 @@ interface StatsData {
     phone: string
     profilePhoto: string | null
     createdAt: string
+    workerId: string | null
+    farmerId: string | null
   }[]
   topStates: { state: string; count: number }[]
 }
@@ -130,7 +133,7 @@ const genderOptions = [
   { value: 'other', label: 'अन्य (Other)' },
 ]
 
-export default function DashboardView({ onViewProfile }: DashboardViewProps) {
+export default function DashboardView({ onViewProfile, onViewFarmerProfile }: DashboardViewProps) {
   const { user, profile, isAuthenticated, logout, setUser, setProfile } = useAuthStore()
 
   const [isAvailable, setIsAvailable] = useState(true)
@@ -179,9 +182,9 @@ export default function DashboardView({ onViewProfile }: DashboardViewProps) {
   const farmerProfile = isFarmer ? (profile as FarmerProfile) : null
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-linear-to-br from-cyan-50 via-emerald-50 to-lime-100 dark:from-emerald-950 dark:via-teal-950 dark:to-cyan-950">
       {/* Header Bar */}
-      <header className="bg-background border-b border-border shadow-sm sticky top-0 z-10">
+      <header className="bg-white/85 dark:bg-card/85 backdrop-blur-md border-b border-border shadow-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-9 h-9 rounded-full bg-emerald-600 text-white">
@@ -226,7 +229,7 @@ export default function DashboardView({ onViewProfile }: DashboardViewProps) {
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {/* Welcome Banner */}
-        <div className="bg-gradient-to-r from-emerald-600 to-emerald-500 dark:from-emerald-800 dark:to-emerald-900 rounded-xl p-6 text-white">
+        <div className="bg-linear-to-r from-cyan-600 via-emerald-600 to-lime-500 dark:from-cyan-900 dark:via-emerald-900 dark:to-teal-900 rounded-2xl p-6 text-white shadow-xl shadow-emerald-500/20">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold">
@@ -272,7 +275,7 @@ export default function DashboardView({ onViewProfile }: DashboardViewProps) {
         )}
 
         {/* Admin Dashboard */}
-        {isAdmin && <AdminDashboard onViewProfile={onViewProfile} />}
+        {isAdmin && <AdminDashboard onViewProfile={onViewProfile} onViewFarmerProfile={onViewFarmerProfile} />}
       </main>
     </div>
   )
@@ -472,8 +475,8 @@ function WorkerDashboard({
         <div className={`
           relative overflow-hidden rounded-xl p-4 flex items-center gap-4 transition-all duration-500
           ${isAvailable
-            ? 'bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-lg shadow-emerald-200/40 dark:shadow-emerald-900/40'
-            : 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-200/40 dark:shadow-amber-900/40'
+            ? 'bg-linear-to-r from-emerald-500 to-green-500 text-white shadow-lg shadow-emerald-200/40 dark:shadow-emerald-900/40'
+            : 'bg-linear-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-200/40 dark:shadow-amber-900/40'
           }
         `}>
           <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-white/10 -mr-6 -mt-6" />
@@ -839,7 +842,7 @@ function FarmerDashboard({
 /* ============================================================
    ADMIN DASHBOARD
    ============================================================ */
-function AdminDashboard({ onViewProfile }: { onViewProfile: (workerId: string) => void }) {
+function AdminDashboard({ onViewProfile, onViewFarmerProfile }: { onViewProfile: (workerId: string) => void; onViewFarmerProfile?: (farmerId: string) => void }) {
   const { user } = useAuthStore()
   const [stats, setStats] = useState<StatsData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -1175,11 +1178,24 @@ function AdminDashboard({ onViewProfile }: { onViewProfile: (workerId: string) =
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => onViewProfile(ru.id)}
+                              onClick={() => {
+                                if (ru.role === 'worker' && ru.workerId) {
+                                  onViewProfile(ru.workerId)
+                                } else if (ru.role === 'farmer' && ru.farmerId) {
+                                  onViewFarmerProfile?.(ru.farmerId)
+                                }
+                              }}
+                              disabled={
+                                (ru.role === 'worker' && !ru.workerId) ||
+                                (ru.role === 'farmer' && !ru.farmerId) ||
+                                (ru.role !== 'worker' && ru.role !== 'farmer')
+                              }
                               className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
                             >
                               <Eye className="size-4 mr-1" />
-                              <span className="hidden sm:inline">देखें</span>
+                              <span className="hidden sm:inline">
+                                {ru.role === 'worker' || ru.role === 'farmer' ? 'देखें' : 'N/A'}
+                              </span>
                             </Button>
                           </TableCell>
                         </TableRow>

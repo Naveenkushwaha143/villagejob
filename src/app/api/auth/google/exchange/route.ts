@@ -26,20 +26,38 @@ if (typeof globalThis !== 'undefined' && !(globalThis as Record<string, unknown>
   }, 5 * 60 * 1000)
 }
 
-async function exchangeCodeForTokens(code: string, redirectUri: string) {
+async function exchangeCodeForTokens(code: string, redirectUri: string, codeVerifier?: string) {
   const clientId = process.env.GOOGLE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET
-  if (!clientId || !clientSecret) throw new Error('Google OAuth credentials not configured')
+  if (!clientId) throw new Error('Google Client ID not configured')
+  if (!clientSecret) {
+    throw new Error('GOOGLE_CLIENT_SECRET missing. Google Cloud Console se OAuth Client Secret lekar .env.local me set karein.')
+  }
 
   for (let attempt = 0; attempt <= 3; attempt++) {
     try {
+      const body = new URLSearchParams({
+        code,
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      })
+      body.set('client_secret', clientSecret)
+      if (codeVerifier) body.set('code_verifier', codeVerifier)
+
       const response = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: 'authorization_code' }),
+        body,
       })
       if (!response.ok && response.status >= 500 && attempt < 3) { await new Promise(r => setTimeout(r, 2000 * (attempt + 1))); continue }
-      if (!response.ok) throw new Error(`Token exchange failed: ${await response.text()}`)
+      if (!response.ok) {
+        const errorText = await response.text()
+        if (errorText.includes('client_secret is missing')) {
+          throw new Error('Google OAuth client_secret missing. GOOGLE_CLIENT_SECRET env set karein ya PKCE-enabled OAuth client use karein.')
+        }
+        throw new Error(`Token exchange failed: ${errorText}`)
+      }
       return await response.json()
     } catch (err) {
       if (attempt < 3) { await new Promise(r => setTimeout(r, 2000 * (attempt + 1))); continue }
@@ -132,9 +150,18 @@ export async function POST(request: NextRequest) {
     if (!code || !redirectUri) return NextResponse.json({ success: false, message: 'Code required.' }, { status: 400 })
 
     let role = 'worker'
-    if (state) { try { const d = JSON.parse(Buffer.from(state, 'base64url').toString()); role = d.role || 'worker' } catch {} }
+    let codeVerifier = ''
+    if (state) {
+      try {
+        const d = JSON.parse(Buffer.from(state, 'base64url').toString())
+        role = d.role || 'worker'
+        codeVerifier = d.v || ''
+      } catch {
+        // ignore malformed state
+      }
+    }
 
-    const tokens = await exchangeCodeForTokens(code, redirectUri)
+    const tokens = await exchangeCodeForTokens(code, redirectUri, codeVerifier)
     const userInfo = await getGoogleUserInfo(tokens.access_token)
     const result = await processGoogleUser(userInfo, role)
 

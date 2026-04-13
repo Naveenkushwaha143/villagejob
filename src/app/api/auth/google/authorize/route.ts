@@ -1,4 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createHash, randomBytes } from 'crypto'
+
+function toBase64Url(input: Buffer | string) {
+  const buf = Buffer.isBuffer(input) ? input : Buffer.from(input)
+  return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+}
 
 // OAuth2 Authorization Code Flow - Step 1: Redirect to Google's consent screen
 export async function GET(request: NextRequest) {
@@ -46,9 +52,14 @@ export async function GET(request: NextRequest) {
     console.log('=== Google OAuth Authorize ===')
     console.log('Redirect URI:', redirectUri)
 
+    // PKCE support so OAuth can work even when client secret is unavailable.
+    const codeVerifier = toBase64Url(randomBytes(64))
+    const codeChallenge = toBase64Url(createHash('sha256').update(codeVerifier).digest())
+
     // Generate state parameter (includes role)
     const state = Buffer.from(JSON.stringify({
       role,
+      v: codeVerifier,
       nonce: Date.now().toString(36) + Math.random().toString(36).slice(2),
     })).toString('base64url')
 
@@ -59,6 +70,8 @@ export async function GET(request: NextRequest) {
     authUrl.searchParams.set('redirect_uri', redirectUri)
     authUrl.searchParams.set('scope', 'openid email profile')
     authUrl.searchParams.set('state', state)
+    authUrl.searchParams.set('code_challenge', codeChallenge)
+    authUrl.searchParams.set('code_challenge_method', 'S256')
     authUrl.searchParams.set('access_type', 'offline')
     authUrl.searchParams.set('prompt', 'consent')
 

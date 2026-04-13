@@ -6,7 +6,7 @@ import { Menu, LogOut, LayoutDashboard, UserCircle, Home, Landmark, Wrench, Sun,
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet'
 import { useAuthStore } from '@/store/auth-store'
-import { useTheme } from 'next-themes'
+import { useTheme } from '@/components/theme-provider'
 import HomeView from '@/components/portal/HomeView'
 import LoginView from '@/components/portal/LoginView'
 import WorkerRegisterView from '@/components/portal/WorkerRegisterView'
@@ -54,6 +54,8 @@ function ThemeToggle({ className }: { className?: string }) {
 
 export default function MainApp() {
   const [view, setView] = useState<ViewType>('home')
+  const [homeNavTab, setHomeNavTab] = useState<'home' | 'worker' | 'farmer'>('home')
+  const [homeSearchType, setHomeSearchType] = useState<'worker' | 'farmer'>('worker')
   const [selectedWorkerId, setSelectedWorkerId] = useState<string | null>(null)
   const [selectedFarmerId, setSelectedFarmerId] = useState<string | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -101,14 +103,20 @@ export default function MainApp() {
   }, [login, navigate])
 
   const handleViewProfile = useCallback((workerId: string) => {
+    setSelectedFarmerId(null)
     setSelectedWorkerId(workerId)
-    navigate('profile')
-  }, [navigate])
+    setView('profile')
+    setMobileMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   const handleViewFarmerProfile = useCallback((farmerId: string) => {
+    setSelectedWorkerId(null)
     setSelectedFarmerId(farmerId)
-    navigate('farmer-profile')
-  }, [navigate])
+    setView('farmer-profile')
+    setMobileMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   const handleLoginRequired = useCallback(() => {
     navigate('login')
@@ -146,28 +154,47 @@ export default function MainApp() {
     else navigate('login')
   }, [isAuthenticated, navigate])
 
+  const handleHomeClick = useCallback(() => {
+    setHomeNavTab('home')
+    setHomeSearchType('worker')
+    navigate('home')
+  }, [navigate])
+
+  const handleHomeTabClick = useCallback((type: 'worker' | 'farmer') => {
+    setHomeNavTab(type)
+    setHomeSearchType(type)
+    navigate('home')
+
+    // Wait for HomeView to render, then move user directly to profile results section.
+    setTimeout(() => {
+      document.getElementById('workers-section')?.scrollIntoView({ behavior: 'smooth' })
+    }, 250)
+  }, [navigate])
+
   const navItems = [
-    { label: 'होम', icon: Home, action: () => navigate('home') },
-    { label: 'मजदूर', icon: Wrench, action: () => navigate('home') },
-    { label: 'किसान', icon: Landmark, action: () => navigate('home') },
+    { id: 'home', label: 'होम', icon: Home, action: handleHomeClick, isActive: view === 'home' && homeNavTab === 'home' },
+    { id: 'worker', label: 'मजदूर', icon: Wrench, action: () => handleHomeTabClick('worker'), isActive: view === 'home' && homeNavTab === 'worker' },
+    { id: 'farmer', label: 'किसान', icon: Landmark, action: () => handleHomeTabClick('farmer'), isActive: view === 'home' && homeNavTab === 'farmer' },
     ...(isAuthenticated
       ? [
-          { label: 'डैशबोर्ड', icon: LayoutDashboard, action: handleDashboardClick },
+          { id: 'dashboard', label: 'डैशबोर्ड', icon: LayoutDashboard, action: handleDashboardClick, isActive: view === 'dashboard' },
           {
+            id: 'logout',
             label: 'लॉगआउट',
             icon: LogOut,
             action: handleLogout,
+            isActive: false,
           },
         ]
       : [
-          { label: 'लॉगिन', icon: UserCircle, action: () => navigate('login') },
+          { id: 'login', label: 'लॉगिन', icon: UserCircle, action: () => navigate('login'), isActive: view === 'login' },
         ]),
   ]
 
   const renderView = () => {
     switch (view) {
       case 'home':
-        return <HomeView onViewProfile={handleViewProfile} onLoginRequired={handleLoginRequired} onViewFarmerProfile={handleViewFarmerProfile} />
+        return <HomeView onViewProfile={handleViewProfile} onLoginRequired={handleLoginRequired} onViewFarmerProfile={handleViewFarmerProfile} selectedSearchType={homeSearchType} />
       case 'login':
         return <LoginView onSwitchToRegister={() => navigate('register-select')} onLoginSuccess={() => navigate('dashboard')} initialError={googleError} />
       case 'register-select':
@@ -187,9 +214,9 @@ export default function MainApp() {
           <FarmerProfileView farmerId={selectedFarmerId} onBack={handleBack} onLoginRequired={handleLoginRequired} />
         ) : null
       case 'dashboard':
-        return isAuthenticated ? <DashboardView onViewProfile={handleViewProfile} /> : <LoginView onSwitchToRegister={() => navigate('register-select')} onLoginSuccess={() => navigate('dashboard')} />
+        return isAuthenticated ? <DashboardView onViewProfile={handleViewProfile} onViewFarmerProfile={handleViewFarmerProfile} /> : <LoginView onSwitchToRegister={() => navigate('register-select')} onLoginSuccess={() => navigate('dashboard')} />
       default:
-        return <HomeView onViewProfile={handleViewProfile} onLoginRequired={handleLoginRequired} onViewFarmerProfile={handleViewFarmerProfile} />
+        return <HomeView onViewProfile={handleViewProfile} onLoginRequired={handleLoginRequired} onViewFarmerProfile={handleViewFarmerProfile} selectedSearchType={homeSearchType} />
     }
   }
 
@@ -200,8 +227,8 @@ export default function MainApp() {
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
           <div className="flex items-center justify-between h-14 sm:h-16">
             {/* Logo */}
-            <button onClick={() => navigate('home')} className="flex items-center gap-2 group">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-200/50 dark:shadow-emerald-900/50 group-hover:shadow-emerald-300/60 dark:group-hover:shadow-emerald-800/60 transition-all duration-300 group-hover:scale-105">
+            <button onClick={handleHomeClick} className="flex items-center gap-2 group">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-linear-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-200/50 dark:shadow-emerald-900/50 group-hover:shadow-emerald-300/60 dark:group-hover:shadow-emerald-800/60 transition-all duration-300 group-hover:scale-105">
                 <Landmark className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </div>
               <div className="hidden sm:block">
@@ -218,10 +245,19 @@ export default function MainApp() {
                   variant="ghost"
                   size="sm"
                   onClick={item.action}
-                  className="text-muted-foreground hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 gap-1.5 font-medium transition-colors"
+                  className={item.isActive
+                    ? 'relative text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 gap-1.5 font-semibold ring-1 ring-emerald-300/60 dark:ring-emerald-700/70'
+                    : 'relative text-muted-foreground hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 gap-1.5 font-medium transition-colors'}
                 >
                   <item.icon className="w-4 h-4" />
                   {item.label}
+                  {item.isActive ? (
+                    <motion.span
+                      layoutId="desktop-nav-active-pill"
+                      className="absolute left-2 right-2 -bottom-0.5 h-0.5 rounded-full bg-linear-to-r from-emerald-400 via-emerald-500 to-teal-400 dark:from-emerald-300 dark:via-emerald-400 dark:to-teal-300"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    />
+                  ) : null}
                 </Button>
               ))}
             </nav>
@@ -274,7 +310,7 @@ export default function MainApp() {
                 </SheetTrigger>
                 <SheetContent side="right" className="w-72 bg-background border-border">
                   <SheetTitle className="flex items-center gap-2 mb-6">
-                    <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center">
+                    <div className="w-8 h-8 bg-linear-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center">
                       <Landmark className="w-4 h-4 text-white" />
                     </div>
                     <span className="font-bold text-foreground">गाँव रोज़गार</span>
@@ -284,10 +320,19 @@ export default function MainApp() {
                       <button
                         key={item.label}
                         onClick={item.action}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors text-sm font-medium"
+                        className={item.isActive
+                          ? 'relative flex items-center gap-3 px-3 py-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-300/60 dark:ring-emerald-700/70 text-sm font-semibold'
+                          : 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors text-sm font-medium'}
                       >
                         <item.icon className="w-4 h-4" />
                         {item.label}
+                        {item.isActive ? (
+                          <motion.span
+                            layoutId="mobile-nav-active-pill"
+                            className="absolute left-2 right-2 -bottom-0.5 h-0.5 rounded-full bg-linear-to-r from-emerald-400 via-emerald-500 to-teal-400 dark:from-emerald-300 dark:via-emerald-400 dark:to-teal-300"
+                            transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                          />
+                        ) : null}
                       </button>
                     ))}
                     {/* Theme Toggle - Mobile */}
@@ -336,7 +381,7 @@ export default function MainApp() {
             {/* Brand */}
             <div className="col-span-2 lg:col-span-1">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center">
+                <div className="w-8 h-8 bg-linear-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center">
                   <Landmark className="w-4 h-4 text-white" />
                 </div>
                 <div>
@@ -357,8 +402,8 @@ export default function MainApp() {
                   <li key={label}>
                     <button
                       onClick={() => {
-                        if (idx === 0) navigate('home')
-                        else if (idx === 1) navigate('home')
+                        if (idx === 0) handleHomeTabClick('worker')
+                        else if (idx === 1) handleHomeTabClick('farmer')
                         else if (idx === 2) navigate('worker-register')
                         else if (idx === 3) navigate('farmer-register')
                       }}
@@ -395,9 +440,14 @@ export default function MainApp() {
           </div>
 
           <div className="mt-6 pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">
-              © 2025 गाँव रोज़गार - गाँव रोज़गार पोर्टल। सर्वाधिकार सुरक्षित।
-            </p>
+            <div className="text-center sm:text-left">
+              <p className="text-xs text-muted-foreground">
+                © 2025 गाँव रोज़गार - गाँव रोज़गार पोर्टल। सर्वाधिकार सुरक्षित।
+              </p>
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                Developed by Naveen
+              </p>
+            </div>
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <span className="hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition-colors">गोपनीयता नीति</span>
               <span className="hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition-colors">सेवा की शर्तें</span>

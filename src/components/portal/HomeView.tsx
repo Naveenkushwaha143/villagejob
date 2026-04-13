@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   MapPin,
   Phone,
@@ -17,8 +17,11 @@ import {
   Sprout,
   Map,
   HardHat,
+  Hammer,
   IndianRupee,
   ShieldCheck,
+  Tractor,
+  Wrench,
   Zap,
   ArrowRight,
   Star,
@@ -130,6 +133,9 @@ interface FilterState {
   availableOnly: boolean
 }
 
+type AnimationMode = 'off' | 'smooth' | 'dynamic'
+const ANIMATION_MODE_KEY = 'gr-animation-mode'
+
 interface FarmerUser {
   id: string
   firstName: string
@@ -160,6 +166,7 @@ interface HomeViewProps {
   onViewProfile: (workerId: string) => void
   onLoginRequired: () => void
   onViewFarmerProfile?: (farmerId: string) => void
+  selectedSearchType?: 'worker' | 'farmer'
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -194,11 +201,53 @@ const cardVariants = {
   }),
 }
 
+const sectorTracks = [
+  { key: 'construction', label: 'निर्माण कार्य', icon: Hammer, top: '18%', duration: 24, delay: 0 },
+  { key: 'farming', label: 'खेती कार्य', icon: Tractor, top: '30%', duration: 20, delay: 2 },
+  { key: 'labor', label: 'मजदूरी कार्य', icon: HardHat, top: '42%', duration: 22, delay: 1 },
+  { key: 'service', label: 'सेवा कार्य', icon: Wrench, top: '54%', duration: 26, delay: 3 },
+]
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
-export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerProfile }: HomeViewProps) {
+export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerProfile, selectedSearchType = 'worker' }: HomeViewProps) {
   const isMobile = useIsMobile()
+  const prefersReducedMotion = useReducedMotion()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const [animationMode, setAnimationMode] = useState<AnimationMode>('smooth')
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(ANIMATION_MODE_KEY)
+      if (saved === 'off' || saved === 'smooth' || saved === 'dynamic') {
+        setAnimationMode(saved)
+        return
+      }
+    } catch {
+      // ignore storage access failures
+    }
+
+    setAnimationMode(prefersReducedMotion ? 'off' : 'smooth')
+  }, [prefersReducedMotion])
+
+  useEffect(() => {
+    if (prefersReducedMotion) setAnimationMode('off')
+  }, [prefersReducedMotion])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ANIMATION_MODE_KEY, animationMode)
+    } catch {
+      // ignore storage write failures
+    }
+  }, [animationMode])
+
+  const animationModeFactor = animationMode === 'dynamic' ? 0.85 : animationMode === 'smooth' ? 1.1 : 1.6
+  const sectorTrackSpeed = (isMobile ? 1.2 : 1) * animationModeFactor
+  const enableAnimatedTracks = !prefersReducedMotion && animationMode !== 'off'
+  const cardHoverMotion = animationMode === 'dynamic'
+    ? { y: -9, scale: 1.02, rotateX: 3, rotateY: -3 }
+    : { y: -6, scale: 1.015, rotateX: 2, rotateY: -2 }
 
   // Search type toggle
   const [searchType, setSearchType] = useState<'worker' | 'farmer'>('worker')
@@ -240,6 +289,12 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
   // Skills
   const [skillsData, setSkillsData] = useState<SkillData[]>([])
   const [skillsGrouped, setSkillsGrouped] = useState<Record<string, SkillData[]>>({})
+
+  useEffect(() => {
+    setSearchType(selectedSearchType)
+    setHasSearched(true)
+    setCurrentPage(1)
+  }, [selectedSearchType])
 
   // ─── Fetch Stats ──────────────────────────────────────────────────────────
 
@@ -717,7 +772,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
   // ─── Worker Card Skeleton ────────────────────────────────────────────────
 
   const WorkerCardSkeleton = () => (
-    <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 aspect-square overflow-hidden">
+    <div className="rounded-2xl p-0.5 bg-linear-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 aspect-square overflow-hidden">
       <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 p-3 sm:p-4 h-full flex flex-col items-center justify-center text-center">
         <Skeleton className="h-14 w-14 rounded-full shrink-0 bg-white/20 mx-auto" />
         <div className="mt-2.5 w-full space-y-1.5">
@@ -747,8 +802,8 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
   // ─── Worker Card ─────────────────────────────────────────────────────────
 
   const WorkerCard = ({ worker, index }: { worker: Worker; index: number }) => {
-    const visibleSkills = worker.skills.slice(0, 3)
-    const moreCount = worker.skills.length - 3
+    const visibleSkills = worker.skills.slice(0, 2)
+    const moreCount = worker.skills.length - 2
 
     return (
       <motion.div
@@ -756,16 +811,39 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
         variants={cardVariants}
         initial="hidden"
         animate="visible"
+        whileHover={prefersReducedMotion || animationMode === 'off' ? undefined : cardHoverMotion}
+        transition={prefersReducedMotion ? undefined : { type: 'spring', stiffness: 260, damping: 20 }}
+        style={prefersReducedMotion ? undefined : { transformStyle: 'preserve-3d' }}
+        role="button"
+        tabIndex={0}
+        onClick={() => onViewProfile(worker.id)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onViewProfile(worker.id)
+          }
+        }}
       >
         {/* Outer wrapper with gradient border */}
-        <div className="rounded-2xl p-[2px] bg-gradient-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 transition-all duration-200 hover:shadow-lg aspect-square overflow-hidden">
+        <div className="rounded-2xl p-0.5 bg-linear-to-br from-emerald-500 to-teal-600 dark:from-emerald-900 dark:to-teal-900 transition-all duration-200 hover:shadow-lg aspect-square overflow-hidden">
           {/* Glass card */}
-          <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group h-full flex flex-col">
+          <div
+            className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group h-full flex flex-col"
+            role="button"
+            tabIndex={0}
+            onClick={() => onViewProfile(worker.id)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onViewProfile(worker.id)
+              }
+            }}
+          >
             {/* Subtle decorative blobs */}
             <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-emerald-400/10 pointer-events-none" />
             <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-teal-400/10 pointer-events-none" />
 
-            <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full overflow-y-auto">
+            <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full overflow-hidden">
               {/* 1. AVATAR */}
               <Avatar className="h-14 w-14 border-2 border-white/30 shrink-0 mx-auto">
                 {worker.user.profilePhoto ? (
@@ -784,7 +862,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
               {/* 3. LOCATION */}
               <div className="flex items-center gap-1 mt-0.5 text-white/70 text-xs">
                 <MapPin className="h-3 w-3 shrink-0" />
-                <span className="truncate">{formatLocation(worker)}</span>
+                <span className="truncate max-w-full">{formatLocation(worker)}</span>
               </div>
 
               {/* 4. STATUS + BADGES */}
@@ -825,9 +903,9 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                           +{moreCount} और
                         </span>
                       </TooltipTrigger>
-                      <TooltipContent side="top" className="max-w-[200px]">
+                      <TooltipContent side="top" className="max-w-50">
                         <div className="flex flex-wrap gap-1">
-                          {worker.skills.slice(3).map((ws) => (
+                          {worker.skills.slice(2).map((ws) => (
                             <span key={ws.skill.id} className="text-xs">
                               {ws.skill.nameHindi},
                             </span>
@@ -895,16 +973,39 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
       variants={cardVariants}
       initial="hidden"
       animate="visible"
+      whileHover={prefersReducedMotion || animationMode === 'off' ? undefined : cardHoverMotion}
+      transition={prefersReducedMotion ? undefined : { type: 'spring', stiffness: 260, damping: 20 }}
+      style={prefersReducedMotion ? undefined : { transformStyle: 'preserve-3d' }}
+      role="button"
+      tabIndex={0}
+      onClick={() => onViewFarmerProfile?.(farmer.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onViewFarmerProfile?.(farmer.id)
+        }
+      }}
     >
       {/* Outer wrapper with amber-to-orange gradient border */}
-      <div className="rounded-2xl p-[2px] bg-gradient-to-br from-amber-500 to-orange-600 dark:from-amber-900 dark:to-orange-900 transition-all duration-200 hover:shadow-lg aspect-square overflow-hidden">
+      <div className="rounded-2xl p-0.5 bg-linear-to-br from-amber-500 to-orange-600 dark:from-amber-900 dark:to-orange-900 transition-all duration-200 hover:shadow-lg aspect-square overflow-hidden">
         {/* Glass card */}
-        <div className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group h-full flex flex-col">
+        <div
+          className="bg-white/15 dark:bg-white/10 backdrop-blur-md rounded-[18px] border border-white/20 text-white relative overflow-hidden cursor-pointer group h-full flex flex-col"
+          role="button"
+          tabIndex={0}
+          onClick={() => onViewFarmerProfile?.(farmer.id)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              onViewFarmerProfile?.(farmer.id)
+            }
+          }}
+        >
           {/* Subtle decorative blobs */}
           <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-amber-400/10 pointer-events-none" />
           <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-orange-400/10 pointer-events-none" />
 
-          <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full overflow-y-auto">
+          <div className="relative p-3 sm:p-4 flex flex-col items-center text-center h-full overflow-hidden">
             {/* 1. AVATAR */}
             <Avatar className="h-14 w-14 border-2 border-white/30 shrink-0 mx-auto">
               {farmer.user.profilePhoto ? (
@@ -923,7 +1024,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
             {/* 3. LOCATION */}
             <div className="flex items-center gap-1 mt-0.5 text-white/70 text-xs">
               <MapPin className="h-3 w-3 shrink-0" />
-              <span className="truncate">{formatFarmerLocation(farmer)}</span>
+              <span className="truncate max-w-full">{formatFarmerLocation(farmer)}</span>
             </div>
 
             {/* 4. BADGES */}
@@ -991,16 +1092,40 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
   return (
     <div className="min-h-screen bg-background">
       {/* ═══════════ HERO SECTION ═══════════ */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-green-700 to-teal-800 dark:from-emerald-950 dark:via-green-950 dark:to-teal-950 text-white min-h-[600px] sm:min-h-[680px] flex items-center">
+      <section className="relative overflow-hidden bg-linear-to-br from-cyan-600 via-emerald-600 to-lime-500 dark:from-emerald-950 dark:via-teal-950 dark:to-cyan-950 text-white min-h-150 sm:min-h-170 flex items-center">
         {/* Animated floating 3D shapes */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-emerald-400/10 animate-float-1" />
-          <div className="absolute top-40 -left-16 w-56 h-56 rounded-full bg-teal-400/10 animate-float-2" />
-          <div className="absolute bottom-10 right-1/4 w-40 h-40 rounded-2xl bg-amber-400/8 rotate-45 animate-float-3" />
-          <div className="absolute top-20 right-1/3 w-24 h-24 rounded-lg bg-white/5 rotate-12 animate-float-2" />
-          <div className="absolute bottom-20 left-1/4 w-32 h-32 rounded-full bg-emerald-300/8 animate-float-1" />
+          <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-cyan-300/20 animate-float-1 blur-xl" />
+          <div className="absolute top-40 -left-16 w-56 h-56 rounded-full bg-lime-300/15 animate-float-2 blur-lg" />
+          <div className="absolute bottom-10 right-1/4 w-40 h-40 rounded-2xl bg-amber-300/15 rotate-45 animate-float-3" />
+          <div className="absolute top-20 right-1/3 w-24 h-24 rounded-lg bg-white/10 rotate-12 animate-float-2" />
+          <div className="absolute bottom-20 left-1/4 w-32 h-32 rounded-full bg-fuchsia-300/12 animate-float-1 blur-lg" />
           {/* Grid pattern overlay */}
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
+
+          {/* Moving workers across multiple sectors */}
+          <div className="absolute inset-0 hidden md:block">
+            {sectorTracks.map((track) => {
+              const Icon = track.icon
+              return (
+                <div key={track.key} className="absolute left-0 right-0" style={{ top: track.top }}>
+                  <div className="absolute left-0 right-0 h-px bg-linear-to-r from-transparent via-white/15 to-transparent" />
+                  <motion.div
+                    className="absolute left-[-28%] flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm"
+                    animate={enableAnimatedTracks ? { x: ['0%', '185%'] } : { x: '84%' }}
+                    transition={enableAnimatedTracks
+                      ? { duration: track.duration * sectorTrackSpeed, repeat: Infinity, ease: 'linear', delay: track.delay }
+                      : { duration: 0.2 }}
+                  >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
+                      <Icon className="h-3.5 w-3.5 text-emerald-100" />
+                    </span>
+                    <span className="text-[11px] font-medium text-emerald-50/90 whitespace-nowrap">{track.label}</span>
+                  </motion.div>
+                </div>
+              )
+            })}
+          </div>
         </div>
 
         <div className="relative max-w-6xl mx-auto px-4 py-12 sm:py-16 w-full">
@@ -1012,15 +1137,15 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
               transition={{ duration: 0.6, ease: 'easeOut' as const }}
               className="mb-4"
             >
-              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
-                <Zap className="h-4 w-4 text-amber-300" />
+              <div className="inline-flex items-center gap-2 bg-black/20 backdrop-blur-sm border border-white/30 rounded-full px-4 py-1.5 text-sm font-medium mb-6 shadow-lg shadow-black/20">
+                <Zap className="h-4 w-4 text-yellow-300" />
                 <span>भारत का सबसे बड़ा ग्रामीण रोज़गार पोर्टल</span>
-                <Star className="h-3.5 w-3.5 text-amber-300" />
+                <Star className="h-3.5 w-3.5 text-yellow-300" />
               </div>
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-3d-white leading-tight">
                 गाँव रोज़गार
               </h1>
-              <p className="mt-3 text-xl sm:text-2xl text-emerald-100 dark:text-emerald-200 font-light text-3d-white" style={{ fontSize: 'clamp(1.1rem, 3vw, 1.5rem)' }}>
+              <p className="mt-3 text-xl sm:text-2xl text-cyan-50 dark:text-emerald-100 font-light text-3d-white" style={{ fontSize: 'clamp(1.1rem, 3vw, 1.5rem)' }}>
                 अपने गाँव के कारीगर और किसान खोजें
               </p>
             </motion.div>
@@ -1046,7 +1171,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                   <Button
                     onClick={handleSearch}
                     size="lg"
-                    className="absolute right-2 h-10 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 dark:from-emerald-600 dark:to-teal-600 dark:hover:from-emerald-500 dark:hover:to-teal-500 text-white rounded-xl px-6 font-semibold shadow-lg shadow-emerald-500/25"
+                    className="absolute right-2 h-10 bg-linear-to-r from-cyan-600 via-emerald-600 to-lime-500 hover:from-cyan-700 hover:via-emerald-700 hover:to-lime-600 text-white rounded-xl px-6 font-semibold shadow-lg shadow-cyan-500/30"
                   >
                     <Search className="h-4 w-4 mr-1.5" />
                     खोजें
@@ -1067,7 +1192,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 className={cn(
                   'flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
                   searchType === 'worker'
-                    ? 'bg-white text-emerald-700 shadow-md'
+                    ? 'bg-linear-to-r from-emerald-50 to-cyan-50 text-emerald-700 shadow-md'
                     : 'text-white/70 hover:text-white hover:bg-white/10'
                 )}
               >
@@ -1079,13 +1204,38 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 className={cn(
                   'flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
                   searchType === 'farmer'
-                    ? 'bg-white text-emerald-700 shadow-md'
+                    ? 'bg-linear-to-r from-amber-50 to-orange-50 text-orange-700 shadow-md'
                     : 'text-white/70 hover:text-white hover:bg-white/10'
                 )}
               >
                 <Sprout className="h-4 w-4" />
                 किसान खोजें
               </button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.2, ease: 'easeOut' as const }}
+              className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-2 py-1 mb-4"
+            >
+              <span className="text-[11px] sm:text-xs text-white/80 font-medium px-2">Animation</span>
+              {(['off', 'smooth', 'dynamic'] as AnimationMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  disabled={prefersReducedMotion}
+                  onClick={() => setAnimationMode(mode)}
+                  className={cn(
+                    'px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all',
+                    animationMode === mode
+                      ? 'bg-white text-emerald-700 shadow-sm'
+                      : 'text-white/70 hover:text-white hover:bg-white/10',
+                    prefersReducedMotion && 'opacity-50 cursor-not-allowed'
+                  )}
+                >
+                  {mode === 'off' ? 'Off' : mode === 'smooth' ? 'Smooth' : 'Dynamic'}
+                </button>
+              ))}
             </motion.div>
 
             {/* ═══ Cascading Filter Bar Below Search ═══ */}
@@ -1211,7 +1361,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 transition={{ duration: 0.3 }}
                 className="w-full max-w-4xl mx-auto mt-4 mb-4"
               >
-                <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 max-h-[400px] overflow-y-auto custom-scrollbar">
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 max-h-100 overflow-y-auto custom-scrollbar">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-sm font-medium text-white/90 flex items-center gap-2">
                       {searchType === 'worker' ? <Users className="h-4 w-4" /> : <Sprout className="h-4 w-4" />}
@@ -1325,26 +1475,26 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 </>
               ) : (
                 <>
-                  <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 text-center hover:bg-white/15 transition-all duration-300 hover:scale-105 hover:-translate-y-1 shadow-lg">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-400/20 flex items-center justify-center mx-auto mb-2">
+                  <div className="bg-linear-to-br from-emerald-500/25 to-cyan-500/20 backdrop-blur-md border border-white/25 rounded-2xl p-3 sm:p-4 text-center hover:from-emerald-500/35 hover:to-cyan-500/30 transition-all duration-300 hover:scale-105 hover:-translate-y-1 shadow-lg">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-300/30 flex items-center justify-center mx-auto mb-2">
                       <Users className="h-5 w-5 sm:h-6 sm:w-6 text-emerald-200" />
                     </div>
                     <p className="text-xl sm:text-2xl font-bold">{stats?.totalWorkers || 0}+</p>
                     <p className="text-[10px] sm:text-xs text-emerald-200/80 font-medium">मजदूर</p>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 text-center hover:bg-white/15 transition-all duration-300 hover:scale-105 hover:-translate-y-1 shadow-lg">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-400/20 flex items-center justify-center mx-auto mb-2">
+                  <div className="bg-linear-to-br from-amber-500/25 to-orange-500/20 backdrop-blur-md border border-white/25 rounded-2xl p-3 sm:p-4 text-center hover:from-amber-500/35 hover:to-orange-500/30 transition-all duration-300 hover:scale-105 hover:-translate-y-1 shadow-lg">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-300/30 flex items-center justify-center mx-auto mb-2">
                       <Sprout className="h-5 w-5 sm:h-6 sm:w-6 text-amber-200" />
                     </div>
                     <p className="text-xl sm:text-2xl font-bold">{stats?.totalFarmers || 0}+</p>
                     <p className="text-[10px] sm:text-xs text-amber-200/80 font-medium">किसान</p>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 text-center hover:bg-white/15 transition-all duration-300 hover:scale-105 hover:-translate-y-1 shadow-lg">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-teal-400/20 flex items-center justify-center mx-auto mb-2">
+                  <div className="bg-linear-to-br from-violet-500/25 to-fuchsia-500/20 backdrop-blur-md border border-white/25 rounded-2xl p-3 sm:p-4 text-center hover:from-violet-500/35 hover:to-fuchsia-500/30 transition-all duration-300 hover:scale-105 hover:-translate-y-1 shadow-lg">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-violet-300/30 flex items-center justify-center mx-auto mb-2">
                       <Map className="h-5 w-5 sm:h-6 sm:w-6 text-teal-200" />
                     </div>
                     <p className="text-xl sm:text-2xl font-bold">{stats?.statesCovered || 0}+</p>
-                    <p className="text-[10px] sm:text-xs text-teal-200/80 font-medium">राज्य</p>
+                    <p className="text-[10px] sm:text-xs text-violet-100/90 font-medium">राज्य</p>
                   </div>
                 </>
               )}
@@ -1390,19 +1540,23 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
       </section>
 
       {/* ═══════════ FEATURE CARDS ═══════════ */}
-      <section className="relative hero-pattern py-12 sm:py-16">
+      <section className="relative py-12 sm:py-16 bg-linear-to-b from-rose-50 via-amber-50 to-cyan-50 dark:from-emerald-950 dark:via-teal-950 dark:to-cyan-950">
+        <div className="pointer-events-none absolute inset-0 opacity-50">
+          <div className="absolute top-8 left-10 h-28 w-28 rounded-full bg-fuchsia-200/50 blur-2xl" />
+          <div className="absolute bottom-10 right-10 h-36 w-36 rounded-full bg-cyan-200/50 blur-2xl" />
+        </div>
         <div className="max-w-6xl mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-10"
+              className="text-center mb-10 relative"
           >
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-3d mb-3">
               हमारी सेवाएं
             </h2>
-            <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto">
+            <p className="text-slate-600 dark:text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto">
               ग्रामीण भारत को सशक्त बनाने के लिए हम ये सुविधाएं देते हैं
             </p>
           </motion.div>
@@ -1449,7 +1603,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.1 }}
               >
-                <Card className={`${feature.cardClass} rounded-2xl p-6 text-center border border-border dark:border-border cursor-default`}>
+                <Card className={`${feature.cardClass} rounded-2xl p-6 text-center border border-white/60 dark:border-border bg-white/80 dark:bg-card/80 backdrop-blur-sm cursor-default`}>
                   <div className={`w-16 h-16 rounded-2xl ${feature.iconBg} flex items-center justify-center mx-auto mb-4`}>
                     {feature.icon}
                   </div>
@@ -1482,7 +1636,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
             {/* Connection line */}
-            <div className="hidden md:block absolute top-16 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-emerald-300 via-amber-300 to-teal-300 dark:from-emerald-700 dark:via-amber-700 dark:to-teal-700 rounded-full" />
+            <div className="hidden md:block absolute top-16 left-[20%] right-[20%] h-0.5 bg-linear-to-r from-emerald-300 via-amber-300 to-teal-300 dark:from-emerald-700 dark:via-amber-700 dark:to-teal-700 rounded-full" />
 
             {[
               {
@@ -1533,7 +1687,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
       </section>
 
       {/* ═══════════ MAIN CONTENT AREA — Profiles Grid ═══════════ */}
-      <section id="workers-section" className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-green-800 to-teal-900 dark:from-emerald-950 dark:via-green-950 dark:to-teal-950 text-white py-10 sm:py-14">
+      <section id="workers-section" className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-green-800 to-teal-900 dark:from-emerald-950 dark:via-green-950 dark:to-teal-950 text-white py-10 sm:py-14">
         {/* Decorative background elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-emerald-400/10 animate-float-1" />
@@ -1755,7 +1909,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                 {/* Additional Filters Row */}
                 <div className="mt-4 flex flex-wrap items-end gap-4">
                   {/* Block */}
-                  <div className="flex flex-col gap-1.5 min-w-[180px]">
+                  <div className="flex flex-col gap-1.5 min-w-45">
                     <Label className="text-xs font-medium text-white/80">ब्लॉक चुनें</Label>
                     <Select
                       value={filters.block || '__all'}
@@ -1775,7 +1929,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                   </div>
 
                   {/* Rate Range */}
-                  <div className="flex flex-col gap-1.5 min-w-[220px]">
+                  <div className="flex flex-col gap-1.5 min-w-55">
                     <Label className="text-xs font-medium text-white/80">दर सीमा (₹/दिन)</Label>
                     <div className="flex items-center gap-2">
                       <Input
@@ -1997,7 +2151,7 @@ export default function HomeView({ onViewProfile, onLoginRequired, onViewFarmerP
                   size="sm"
                   onClick={() => handlePageChange(page)}
                   className={cn(
-                    "rounded-lg min-w-[36px]",
+                    "rounded-lg min-w-9",
                     currentPage === page
                       ? 'bg-white text-emerald-700 hover:bg-emerald-50'
                       : 'bg-white/15 border-white/20 text-white hover:bg-white/25 hover:text-white'

@@ -1,4 +1,5 @@
-const CACHE_NAME = 'gaon-rozgar-v1';
+const CACHE_NAME = 'gaon-rozgar-v2';
+const IS_LOCALHOST = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -8,6 +9,11 @@ const STATIC_ASSETS = [
 
 // Install - cache static assets
 self.addEventListener('install', (event) => {
+  if (IS_LOCALHOST) {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
+
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(STATIC_ASSETS);
@@ -30,6 +36,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
+
+  // In localhost/dev, avoid aggressive caching that can cause stale blank pages.
+  if (IS_LOCALHOST) {
+    event.respondWith(
+      fetch(request).catch(() => caches.match(request))
+    );
+    return;
+  }
 
   // Skip non-GET requests
   if (request.method !== 'GET') return;

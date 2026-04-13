@@ -85,10 +85,11 @@ export default function LoginView({ onSwitchToRegister, onLoginSuccess, initialE
   const currentRole = roleConfig[role]
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-cyan-50 via-emerald-50 to-lime-100 dark:from-emerald-950 dark:via-teal-950 dark:to-cyan-950 p-4">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-emerald-100 dark:bg-emerald-900/30 rounded-full opacity-40 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-green-100 dark:bg-green-900/30 rounded-full opacity-40 blur-3xl" />
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-cyan-200 dark:bg-cyan-900/30 rounded-full opacity-50 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-lime-200 dark:bg-emerald-900/30 rounded-full opacity-50 blur-3xl" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-72 h-72 bg-fuchsia-100 dark:bg-teal-900/20 rounded-full opacity-30 blur-3xl" />
       </div>
 
       <div className="w-full max-w-md relative">
@@ -100,7 +101,7 @@ export default function LoginView({ onSwitchToRegister, onLoginSuccess, initialE
           <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-1">गाँव रोज़गार पोर्टल</p>
         </div>
 
-        <Card className="shadow-xl border-emerald-100 dark:bg-card dark:border-emerald-800/40">
+        <Card className="shadow-2xl border-white/70 bg-white/85 dark:bg-card/90 backdrop-blur-md dark:border-emerald-800/40">
           <CardHeader className="text-center pb-2">
             <CardTitle className="text-xl text-gray-800 dark:text-gray-100">वापसी पर स्वागत है</CardTitle>
             <CardDescription>जारी रखने के लिए अपने खाते में लॉगिन करें</CardDescription>
@@ -123,7 +124,7 @@ export default function LoginView({ onSwitchToRegister, onLoginSuccess, initialE
             <button
               type="button"
               onClick={handleGoogleSignIn}
-              className="w-full h-11 flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium transition-colors mb-2"
+              className="hover-chroma w-full h-11 flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium transition-colors mb-2"
             >
               <svg className="size-4 shrink-0" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
@@ -137,7 +138,7 @@ export default function LoginView({ onSwitchToRegister, onLoginSuccess, initialE
             {/* Google Setup Guide */}
             {googleRedirectUri && (
               <div className="mb-3">
-                <button type="button" onClick={() => setShowGoogleSetup(!showGoogleSetup)} className="text-[10px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1 mx-auto">
+                <button type="button" onClick={() => setShowGoogleSetup(!showGoogleSetup)} className="hover-chroma text-[10px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1 mx-auto">
                   <AlertTriangle className="w-3 h-3" />
                   Google Login Setup Guide
                   <span className="text-[9px]">{showGoogleSetup ? '▲' : '▼'}</span>
@@ -182,14 +183,14 @@ export default function LoginView({ onSwitchToRegister, onLoginSuccess, initialE
                 <Label htmlFor="password">पासवर्ड</Label>
                 <div className="relative">
                   <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="अपना पासवर्ड दर्ज करें" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} className="h-11 pr-10" />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors" tabIndex={-1}>
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="hover-chroma absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors" tabIndex={-1}>
                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 </div>
               </div>
 
               {/* Login Button */}
-              <Button type="submit" className="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-medium" disabled={isLoading}>
+              <Button type="submit" className="w-full h-11 bg-linear-to-r from-cyan-600 via-emerald-600 to-lime-500 hover:from-cyan-700 hover:via-emerald-700 hover:to-lime-600 text-white font-medium" disabled={isLoading}>
                 {isLoading ? (
                   <><Loader2 className="size-4 animate-spin" /> लॉगिन हो रहा है...</>
                 ) : (
@@ -211,7 +212,7 @@ export default function LoginView({ onSwitchToRegister, onLoginSuccess, initialE
           <CardFooter className="justify-center border-t pt-4">
             <p className="text-sm text-muted-foreground">
               खाता नहीं है?{' '}
-              <button onClick={onSwitchToRegister} className="text-emerald-600 dark:text-emerald-400 font-medium hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline">रजिस्टर करें</button>
+              <button onClick={onSwitchToRegister} className="hover-chroma text-emerald-600 dark:text-emerald-400 font-medium hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline">रजिस्टर करें</button>
             </p>
           </CardFooter>
         </Card>
